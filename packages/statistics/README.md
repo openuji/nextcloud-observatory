@@ -68,31 +68,35 @@ Real maintained issue associations belong in `observatories/nextcloud/issues.yam
 
 ## Reporting dataflow
 
-[`generate.ts`](src/generate.ts) joins finite typed collections. Normalization validates every supplied cycle; selection builds operation, check and trace indexes for the eligible history once. Resolved observations keep their published record and optional typed semantic candidate together. The candidate's key and semantic fields come from the same correlation rule; projections never parse the key back into a subject. Actual verifications and planned gaps retain provenance even without a candidate; only known candidates join finding history.
+[`generate.ts`](src/generate.ts) joins finite typed collections. Normalization validates every supplied cycle. `selectEvaluation` chooses the eligible history; `buildExecutionView` in [`execution-view.ts`](src/execution-view.ts) builds its operation, check and trace indexes once. The complete execution view stays at the generation boundary; calculations receive only the collections they use. Resolved observations keep their published record and optional typed semantic candidate together. The candidate's key and semantic fields come from the same correlation rule; projections never parse the key back into a subject. Actual verifications and planned gaps retain provenance even without a candidate; only known candidates join finding history.
 
 ```mermaid
 flowchart TD
-  N[normalizeEvaluation] --> S[selectEvaluation / selectedFacts]
+  N[normalizeEvaluation] --> S[selectEvaluation]
+  S --> EV[buildExecutionView]
   N --> M[resolveExperienceMembership]
   C[Authored experience catalogue] --> M
-  S --> O[resolveObservations]
+  EV --> O[resolveObservations]
   M --> O
   O --> F[identifyFindings: groups and identities]
   O --> V[actualVerifications]
-  S --> V
-  S --> G[plannedVerificationGaps]
+  EV --> V
+  EV --> G[plannedVerificationGaps]
   O --> G
   M --> G
   O --> K[experienceFindingMemberships]
   F --> K
-  S --> A[experienceAvailability]
-  O --> A
-  G -->|diagnostics| A
-  M --> A
-  S --> J[experienceJourneys]
+  subgraph A[experienceAvailability]
+    AF[availabilityFactsByCell] --> AC[evaluateAvailabilityCell]
+  end
+  EV --> AF
+  O --> AF
+  G -->|diagnostics| AF
+  M --> AF
+  EV --> J[experienceJourneys]
   M --> J
   K --> X[projectExperiences]
-  A --> X
+  AC --> X
   J --> X
   I[Issue links and snapshots] --> IH[validateIssueInputs / issuesAsOf]
   F --> L[projectFindingSummaries]
@@ -102,7 +106,7 @@ flowchart TD
   IH --> D
   V --> D
   G --> D
-  S -->|ordered traces| D
+  EV -->|ordered traces| D
   X --> Z[assembleDataset / finalizeDataset]
   L --> Z
   D --> Z
@@ -116,12 +120,14 @@ The calculations also receive their explicit method/subject definitions and repo
 | Calculation | Inputs | Output |
 |---|---|---|
 | `normalizeEvaluation`, `resolveExperienceMembership` | Evaluation records; authored catalogue and canonical subjects | Validated hierarchy, methods, subjects, aliases; catalogue and subject membership lookup |
-| `selectEvaluation`, `selectedFacts` | Normalized cycles/releases and requested scope/as-of | Selected history/current cycle, planned slots, execution contexts, operation/check/trace indexes |
+| `selectEvaluation` | Normalized cycles/releases and requested scope/as-of | Eligible history, current cycle, ordered releases and reporting timestamps |
+| `buildExecutionView` | Selected history and current cycle | Planned slots, execution contexts, operation/check/trace indexes and current-cycle view |
 | `resolveObservations` | Selected actual executions and provenance, methods, membership, report as-of | Actual records with optional semantic candidates; attribution/result diagnostics |
 | `actualVerifications`, `plannedVerificationGaps` | Resolved actual observations and checks; selected plans/executions/operations, methods and membership | Separate actual verification entries and planned gaps; gap/contradiction diagnostics |
 | `identifyFindings` | Resolved observations and reviewed aliases | Groups containing at least one failure, all associated actual outcomes, and one candidate-to-finding ID lookup |
 | `experienceFindingMemberships` | Current-cycle failure manifestations and finding identities | Distinct finding IDs by experience and release |
-| `experienceAvailability` | Current plans/executions/operations, resolved current results, scoped diagnostics, catalogue/membership, methods and releases | Availability and completeness reasons by experience and release |
+| `availabilityFactsByCell` | Current availability evidence, experience axes and attribution rules | Per-cell planned obligations, reached IDs, verified check IDs, usable-result flag and scoped diagnostic codes |
+| `evaluateAvailabilityCell` | One cell's facts | Availability and sorted completeness reasons; `experienceAvailability` applies this evaluator to all cells |
 | `experienceJourneys` | Current actual operations, planned checks, methods and membership | Distinct exercised journey IDs per experience |
 | `projectExperiences` | Catalogue labels, ordered releases and the three experience relations | Matrix rows; no issues or rendered finding documents |
 | `validateIssueInputs`, `issuesAsOf` | Independent issue inputs, synthetic marker and issue-as-of | Validated issue histories and latest eligible summaries by finding ID |
@@ -129,7 +135,11 @@ The calculations also receive their explicit method/subject definitions and repo
 | `projectFindingDetails` | The same groups and summaries, actual/gap verification entries, traces, issue histories, selected cycles/releases and definitions | Detail documents reusing the supplied summaries |
 | `assembleDataset`, `finalizeDataset` | Metadata, matrix, summaries, details, diagnostics and evidence assets | Unchanged output v1, resolved evidence and deterministic publication revision |
 
-To trace a matrix cell, follow each current failed observation's own experience IDs through the identity lookup, then join availability and journey membership. To trace a detail, follow the same candidate into its group and join actual results and planned gaps by key; reproduction paths come only from actual failures. A list can be produced before any detail, and matrix calculation needs neither projection nor issue inputs. See [`test/refactor.test.mjs`](test/refactor.test.mjs) for direct stage assertions.
+Related inputs are grouped by responsibility: attribution rules contain methods and the experience lookup; experience axes contain catalogue labels and release order; detail evidence contains verification entries, traces and issue histories. These records expose their fields directly and carry no general access to the evaluation input.
+
+Availability answers four questions for one cell: what was **planned**, what was **reached**, what was **verified**, and what is **missing**. Its fact builder joins indexed collections once and retains the original planned operation/check references. A usable current result can satisfy a planned check even when its experience attribution differs; the separate `hasUsableResult` flag depends on the observation's own experience and release. The evaluator preserves that distinction when choosing availability and reasons.
+
+To trace a matrix cell, follow each current failed observation's own experience IDs through the identity lookup, then join availability and journey membership. To trace a detail, follow the same candidate into its group and join actual results and planned gaps by key; reproduction paths come only from actual failures. A list can be produced before any detail, and matrix calculation needs neither projection nor issue inputs. See [`test/refactor.test.mjs`](test/refactor.test.mjs) for projection independence and [`test/availability.test.mjs`](test/availability.test.mjs) for cell facts and evaluation rules.
 
 ## Identity and interpretation
 

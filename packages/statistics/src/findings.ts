@@ -24,6 +24,11 @@ interface FindingDefinitions {
   readonly methods: ReadonlyMap<string, Method>;
   readonly subjects: ReadonlyMap<string, EvaluationInput["subjects"][number]>;
 }
+interface FindingDetailEvidence {
+  readonly verifications: readonly VerificationEntry[];
+  readonly paths: ReadonlyMap<string, Trace>;
+  readonly issues: IssueHistory;
+}
 
 /** Identity is established before issues, summaries, details or matrix cells exist. */
 export function identifyFindings(
@@ -180,15 +185,13 @@ export function projectFindingSummaries(
 function projectFindingDetail(
   group: FindingGroup,
   summary: FindingSummary,
-  entries: readonly VerificationEntry[],
-  paths: ReadonlyMap<string, Trace>,
-  issues: FindingDetail["issues"],
+  { verifications, paths, issues }: FindingDetailEvidence,
   selection: Pick<SelectedEvaluation, "current" | "cycles" | "releaseIds">,
   definitions: FindingDefinitions,
 ): FindingDetail {
   const { candidate } = group;
   const method = definitions.methods.get(group.failures[0]!.methodId)!;
-  const history = verificationHistory(entries, selection);
+  const history = verificationHistory(verifications, selection);
   const traceIds = unique([
     ...group.observations.flatMap((record) => record.pathIds),
     ...history.flatMap((verification) =>
@@ -220,28 +223,26 @@ function projectFindingDetail(
       (verification) => verification.cycleId === selection.current.id,
     ),
     history,
-    issues,
+    issues: issues.get(group.id) ?? [],
   };
 }
 
 export function projectFindingDetails(
   groups: readonly FindingGroup[],
   summaries: readonly FindingSummary[],
-  verifications: readonly VerificationEntry[],
-  paths: ReadonlyMap<string, Trace>,
-  issues: IssueHistory,
+  evidence: FindingDetailEvidence,
   selection: Pick<SelectedEvaluation, "current" | "cycles" | "releaseIds">,
   definitions: FindingDefinitions,
 ): Record<string, FindingDetail> {
   const summariesById = new Map(summaries.map((summary) => [summary.id, summary]));
-  const byCandidate = Map.groupBy(verifications, (entry) => entry.key);
+  const byCandidate = Map.groupBy(evidence.verifications, (entry) => entry.key);
   return Object.fromEntries(
     groups.map((group) => [
       group.id,
       projectFindingDetail(
         group, summariesById.get(group.id)!,
-        byCandidate.get(group.candidate.key) ?? [],
-        paths, issues.get(group.id) ?? [], selection, definitions,
+        { ...evidence, verifications: byCandidate.get(group.candidate.key) ?? [] },
+        selection, definitions,
       ),
     ]),
   );

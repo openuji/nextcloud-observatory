@@ -6,7 +6,7 @@ import {
 } from "./normalize.js";
 import type { ExperienceLookup } from "./normalize.js";
 import type { SemanticCandidate } from "./correlation.js";
-import type { ExecutionContext } from "./selection.js";
+import type { ExecutionContext } from "./execution-view.js";
 import type {
   Method,
   Observation,
@@ -32,6 +32,10 @@ export interface ResolvedObservation {
 export interface ObservationProvenance {
   readonly operations: ReadonlyMap<string, OperationContext>;
   readonly paths: ReadonlyMap<string, Trace>;
+}
+export interface AttributionRules {
+  readonly methods: ReadonlyMap<string, Method>;
+  readonly experienceIds: ExperienceLookup;
 }
 
 function attributableSubjects(
@@ -63,8 +67,7 @@ function attributableSubjects(
 /** An actual result, its attribution and its correlation are resolved together. */
 function resolveObservation(
   provenanceLookup: ObservationProvenance,
-  methods: ReadonlyMap<string, Method>,
-  experienceLookup: ExperienceLookup,
+  { methods, experienceIds: experienceLookup }: AttributionRules,
   { cycle, execution, slot }: ExecutionContext,
   obs: Readonly<Observation>,
   selection: ObservationSelection,
@@ -177,14 +180,13 @@ function resolveObservation(
 export function resolveObservations(
   executions: readonly ExecutionContext[],
   provenance: ObservationProvenance,
-  methods: ReadonlyMap<string, Method>,
-  experienceIds: ExperienceLookup,
+  attribution: AttributionRules,
   selection: ObservationSelection,
 ) {
   const resolved = executions.flatMap((execution) =>
     execution.execution.observations.map((observation) =>
       resolveObservation(
-        provenance, methods, experienceIds, execution, observation, selection,
+        provenance, attribution, execution, observation, selection,
       ),
     ),
   );

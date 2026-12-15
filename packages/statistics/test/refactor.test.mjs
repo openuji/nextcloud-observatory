@@ -6,7 +6,8 @@ import {
   resolveExperienceMembership,
   actualCheckOperations,
 } from "../dist/normalize.js";
-import { selectEvaluation, selectedFacts } from "../dist/selection.js";
+import { selectEvaluation } from "../dist/selection.js";
+import { buildExecutionView } from "../dist/execution-view.js";
 import { resolveObservations } from "../dist/observations.js";
 import { actualVerifications, plannedVerificationGaps } from "../dist/verification.js";
 import {
@@ -49,17 +50,19 @@ function resolveFacts({ evaluations, experiences }, requested = {}) {
   const selected = freezeFacts(
     selectEvaluation(evaluation.evaluations, { ...selection, ...requested }),
   );
-  const facts = freezeFacts(selectedFacts(selected));
+  const facts = freezeFacts(buildExecutionView(selected));
   const provenance = { operations: facts.operations, paths: facts.paths };
+  const attribution = freezeFacts({ methods: evaluation.methods, experienceIds: membership.experienceIds });
+  const axes = freezeFacts({ catalogue: membership.catalogue.experiences, releaseIds: selected.releaseIds });
   const resolved = freezeFacts(resolveObservations(
-    facts.executions, provenance, evaluation.methods, membership.experienceIds, selected,
+    facts.executions, provenance, attribution, selected,
   ));
   const planned = freezeFacts(plannedVerificationGaps(
-    facts.plans, facts.executions, resolved.observations,
+    { plans: facts.plans, executions: facts.executions }, resolved.observations,
     { ...provenance, operationsByExecutionPlan: facts.operationsByExecutionPlan },
-    evaluation.methods, membership.experienceIds, selected.productId,
+    attribution, selected.productId,
   ));
-  return { evaluation, membership, selected, facts, resolved, planned };
+  return { evaluation, attribution, axes, selected, facts, resolved, planned };
 }
 
 test("frozen source facts retain the original baseline and correlation content revisions", () => {
@@ -86,7 +89,7 @@ test("frozen source facts retain the original baseline and correlation content r
 });
 
 test("finding and matrix projections consume frozen resolved facts without changing their collections", () => {
-  const { evaluation, membership, selected, facts, resolved, planned } = resolveFacts(
+  const { evaluation, attribution, axes, selected, facts, resolved, planned } = resolveFacts(
     freezeFacts(correlationInputs()),
   );
   const findings = freezeFacts(identifyFindings(resolved.observations, evaluation.aliasKeys));
@@ -95,16 +98,12 @@ test("finding and matrix projections consume frozen resolved facts without chang
   );
   const memberships = experienceFindingMemberships(current, findings.identities);
   const availability = experienceAvailability(
-    facts.current, current, [...resolved.diagnostics, ...planned.diagnostics],
-    membership, evaluation.methods, selected.releaseIds,
+    { current: facts.current, observations: current, diagnostics: [...resolved.diagnostics, ...planned.diagnostics] },
+    axes, attribution,
   );
-  const journeys = experienceJourneys(
-    facts.current.operations, facts.current.slots,
-    evaluation.methods, membership.experienceIds,
-  );
+  const journeys = experienceJourneys(facts.current, attribution);
   const rows = projectExperiences(
-    membership.catalogue.experiences, selected.releaseIds,
-    memberships, availability, journeys,
+    axes, { findings: memberships, availability, journeys },
   );
   // The matrix already exists; summaries and details have not been constructed.
   const summaries = projectFindingSummaries(
@@ -255,7 +254,9 @@ test("finding summaries run independently and details reuse each summary exactly
   assert.deepEqual(summaries[0].affectedReleases, ["33.0.12", "34.0.7"]);
   const actual = actualVerifications(resolved.observations, facts.checks);
   const details = projectFindingDetails(
-    groups, summaries, [...actual, ...planned.gaps], facts.paths, new Map(), selected, definitions,
+    groups, summaries,
+    { verifications: [...actual, ...planned.gaps], paths: facts.paths, issues: new Map() },
+    selected, definitions,
   );
   assert.strictEqual(details[summaries[0].id].summary, summaries[0]);
   assert.deepEqual(details[summaries[0].id].verification.map(({ results }) => [
@@ -299,7 +300,7 @@ test("unknown actual modality stays an actual failure without a finding membersh
       delete operation.modalityId;
       for (const attempt of operation.attempts) delete attempt.modalityId;
     }
-  const { evaluation, membership, selected, facts, resolved, planned } = resolveFacts(inputs);
+  const { evaluation, attribution, axes, selected, facts, resolved, planned } = resolveFacts(inputs);
   assert.equal(resolved.observations.filter(({ record }) => record.outcome === "failed").length, 6);
   assert.ok(resolved.observations.every(({ candidate }) => candidate === undefined));
   const actual = actualVerifications(resolved.observations, facts.checks);
@@ -312,8 +313,8 @@ test("unknown actual modality stays an actual failure without a finding membersh
   const memberships = experienceFindingMemberships(resolved.observations, findings.identities);
   assert.equal(memberships.size, 0);
   const availability = experienceAvailability(
-    facts.current, resolved.observations, resolved.diagnostics,
-    membership, evaluation.methods, selected.releaseIds,
+    { current: facts.current, observations: resolved.observations, diagnostics: resolved.diagnostics },
+    axes, attribution,
   );
   assert.deepEqual(availability.get("actions").get("33.0.12"), {
     availability: "partial", reasons: ["uncorrelated-failure"],

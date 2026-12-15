@@ -14,6 +14,12 @@ import type {
 const diagnosticOrder = (a: Diagnostic, b: Diagnostic) =>
   canonical(a).localeCompare(canonical(b), "en");
 
+interface PublishedProjections {
+  readonly experiences: readonly ExperienceRow[];
+  readonly summaries: readonly FindingSummary[];
+  readonly details: Readonly<Record<string, FindingDetail>>;
+}
+
 export function assembleDataset(
   metadata: {
     readonly synthetic: boolean;
@@ -23,10 +29,8 @@ export function assembleDataset(
     readonly methods: readonly Pick<Method, "id" | "version">[];
   },
   selection: SelectedEvaluation,
+  { experiences, summaries, details }: PublishedProjections,
   diagnostics: readonly Diagnostic[],
-  experiences: readonly ExperienceRow[],
-  summaries: readonly FindingSummary[],
-  details: Readonly<Record<string, FindingDetail>>,
 ): ReportDataset {
   const incomplete =
     experiences.some((experience) =>

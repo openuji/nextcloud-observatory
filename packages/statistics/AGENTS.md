@@ -17,6 +17,9 @@
 - Resolve observation provenance, experience membership and semantic candidate identity once. Keep the resolved facts together; distinguish actual observations from planned verification gaps and from finding identities.
 - Establish finding identities before any projection. Experience matrix, findings list and finding details consume common facts; one projection must not depend on another projection's rendered document. The list and detail share a single summary calculation.
 - Calculate finding membership, evaluation availability and journey membership independently. Join these relations only when projecting the experience matrix.
+- Keep report selection separate from execution view construction. Build the selected execution indexes once and pass only the relations each calculation uses.
+- Group related inputs by responsibility, such as attribution rules, experience axes or finding evidence. Do not combine these groups into a shared context merely to shorten signatures.
+- Build availability facts per cell, then evaluate planned, reached and verified evidence to identify what is missing. Keep check satisfaction separate from the usable evidence attributed to that cell.
 - Keep indices local to a coherent responsibility and reuse them. Do not hide global access behind a generic context, services object or lookup API. Use finite readonly collections and ordinary named functions; no generic pipeline/query framework.
 - Refactor the data dependencies, not just syntax or function count. Do not create additional domain models, stages or intermediate containers without a concrete readability benefit. Keep imperative validation and I/O where clearer.
 - Preserve all MVP semantics, canonical output, IDs, diagnostics and evidence. Run existing checks and tests, compare baseline output, and keep the README diagram aligned with actual code.

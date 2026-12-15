@@ -1,38 +1,66 @@
 import { unique } from "./canonical.js";
 import { usableOutcomes } from "./normalize.js";
-import type { ExperienceLookup, ExperienceMembership } from "./normalize.js";
-import type { ResolvedObservation } from "./observations.js";
 import { incompleteDiagnosticCodes } from "./observations.js";
-import type { CurrentCycleFacts } from "./selection.js";
-import type { Check, ExperienceCatalogue, Method, Slot } from "./schema.js";
-import type {
-  Cell,
-  Diagnostic,
-  OperationContext,
-} from "./types.js";
+import type { AttributionRules, ResolvedObservation } from "./observations.js";
+import type { CurrentCycleFacts } from "./execution-view.js";
+import type { Check, ExperienceCatalogue, Slot } from "./schema.js";
+import type { Cell, Diagnostic } from "./types.js";
 
 interface PlannedScope {
-  readonly slot: Readonly<Slot>;
+  readonly slot: Readonly<Pick<Slot, "id" | "expectationsKnown">>;
   readonly operations: Readonly<Slot["operations"]>;
   readonly checks: readonly Check[];
 }
 type ExperienceCells<Value> = ReadonlyMap<string, ReadonlyMap<string, Value>>;
 type CellAvailability = Pick<Cell, "availability" | "reasons">;
 
-/** Keep the two cell axes separate; IDs may contain any delimiter. */
+export interface ExperienceAxes {
+  readonly catalogue: readonly Pick<
+    ExperienceCatalogue["experiences"][number], "id" | "label"
+  >[];
+  readonly releaseIds: readonly string[];
+}
+export interface CurrentAvailabilityEvidence {
+  readonly current: CurrentCycleFacts;
+  readonly observations: readonly ResolvedObservation[];
+  readonly diagnostics: readonly Diagnostic[];
+}
+export interface CellAvailabilityFacts {
+  readonly planned: readonly PlannedScope[];
+  readonly reached: {
+    readonly slotIds: ReadonlySet<string>;
+    readonly operationIds: ReadonlySet<string>;
+  };
+  readonly verified: {
+    readonly checkIds: ReadonlySet<string>;
+    readonly hasUsableResult: boolean;
+  };
+  readonly diagnosticCodes: readonly string[];
+}
+interface ExperienceRelations {
+  readonly findings: ExperienceCells<readonly string[]>;
+  readonly availability: ExperienceCells<CellAvailability>;
+  readonly journeys: ReadonlyMap<string, readonly string[]>;
+}
+
+/** Index the two cell axes separately, storing domain values directly. */
 function groupByExperienceAndRelease<
   Membership extends { experienceId: string; releaseId: string },
->(memberships: readonly Membership[]) {
-  const byExperience = Map.groupBy(
-    memberships,
-    (membership) => membership.experienceId,
-  );
-  return new Map(
-    [...byExperience].map(([experienceId, associated]) => [
-      experienceId,
-      Map.groupBy(associated, (membership) => membership.releaseId),
-    ]),
-  );
+  Value,
+>(
+  memberships: readonly Membership[],
+  value: (membership: Membership) => Value,
+) {
+  const cells = new Map<string, Map<string, Value[]>>();
+  for (const membership of memberships) {
+    const releases = cells.get(membership.experienceId) ??
+      new Map<string, Value[]>();
+    const values = releases.get(membership.releaseId) ?? [];
+    values.push(value(membership));
+    releases.set(membership.releaseId, values);
+    cells.set(membership.experienceId, releases);
+  }
+  return cells;
 }
 
 export function experienceFindingMemberships(
@@ -45,27 +73,23 @@ export function experienceFindingMemberships(
       const findingId = candidate ? identities.get(candidate.key) : undefined;
       return findingId
         ? record.experienceIds.map((experienceId) => ({
-            experienceId,
-            releaseId: record.releaseId,
-            findingId,
+            experienceId, releaseId: record.releaseId, findingId,
           }))
         : [];
     });
-  return new Map(
-    [...groupByExperienceAndRelease(memberships)].map(([experienceId, releases]) => [
-      experienceId,
-      new Map([...releases].map(([releaseId, associated]) => [
-        releaseId, unique(associated.map(({ findingId }) => findingId)),
-      ])),
-    ]),
+  const byCell = groupByExperienceAndRelease(
+    memberships, ({ findingId }) => findingId,
   );
+  return new Map([...byCell].map(([experienceId, releases]) => [
+    experienceId,
+    new Map([...releases].map(([releaseId, ids]) => [releaseId, unique(ids)])),
+  ]));
 }
 
 function plannedScopesByCell(
   slots: readonly Slot[],
-  methods: ReadonlyMap<string, Method>,
-  experienceIds: ExperienceLookup,
-) {
+  { methods, experienceIds }: AttributionRules,
+): ExperienceCells<readonly PlannedScope[]> {
   const memberships = slots.flatMap((slot) => {
     const operationsById = new Map(
       slot.operations.map((operation) => [operation.id, operation]),
@@ -94,156 +118,149 @@ function plannedScopesByCell(
         .map((experienceId) => ({ experienceId, check }));
     });
     const operationsByExperience = Map.groupBy(
-      operations,
-      (membership) => membership.experienceId,
+      operations, (item) => item.experienceId,
     );
-    const checksByExperience = Map.groupBy(
-      checks,
-      (membership) => membership.experienceId,
-    );
+    const checksByExperience = Map.groupBy(checks, (item) => item.experienceId);
     const scopedExperiences = new Set([
-      ...operationsByExperience.keys(),
-      ...checksByExperience.keys(),
+      ...operationsByExperience.keys(), ...checksByExperience.keys(),
     ]);
     return [...scopedExperiences].map((experienceId) => ({
       experienceId,
       releaseId: slot.releaseId,
       scope: {
-        slot,
-        operations: (operationsByExperience.get(experienceId) ?? []).map(
-          (membership) => membership.operation,
-        ),
-        checks: (checksByExperience.get(experienceId) ?? []).map(
-          (membership) => membership.check,
-        ),
+        slot: { id: slot.id, expectationsKnown: slot.expectationsKnown },
+        operations: (operationsByExperience.get(experienceId) ?? [])
+          .map(({ operation }) => operation),
+        checks: (checksByExperience.get(experienceId) ?? []).map(({ check }) => check),
       },
     }));
   });
-  return groupByExperienceAndRelease(memberships);
+  return groupByExperienceAndRelease(memberships, ({ scope }) => scope);
 }
 
-function diagnosticReasonsByCell(
-  diagnostics: readonly Diagnostic[],
-  cycleId: string,
-) {
+function diagnosticCodesByCell(diagnostics: readonly Diagnostic[], cycleId: string) {
   const memberships = diagnostics
-    .filter(
-      (diagnostic) =>
-        diagnostic.cycleId === cycleId &&
-        incompleteDiagnosticCodes.has(diagnostic.code),
+    .filter((diagnostic) =>
+      diagnostic.cycleId === cycleId && incompleteDiagnosticCodes.has(diagnostic.code),
     )
     .flatMap((diagnostic) => {
       const releaseId = diagnostic.releaseId;
       if (releaseId === undefined) return [];
       return (diagnostic.experienceIds ?? []).map((experienceId) => ({
-        experienceId,
-        releaseId,
-        code: diagnostic.code,
+        experienceId, releaseId, code: diagnostic.code,
       }));
     });
-  return groupByExperienceAndRelease(memberships);
+  return groupByExperienceAndRelease(memberships, ({ code }) => code);
 }
 
-/** Completeness follows the explicit plan independently of finding membership. */
-export function completenessReasons(
-  scopes: readonly PlannedScope[],
-  executedSlots: ReadonlySet<string>,
-  reachedOperations: ReadonlySet<string>,
-  verifiedChecks: ReadonlySet<string>,
-  diagnosticCodes: readonly string[],
-): string[] {
-  const reasons = new Set<string>();
-  if (!scopes.length) reasons.add("not-planned");
-  let applicableChecks = 0;
-  for (const { slot, operations, checks } of scopes) {
-    if (!slot.expectationsKnown) reasons.add("unknown-planned-scope");
-    if (!executedSlots.has(slot.id)) reasons.add("missing-execution");
-    for (const operation of operations)
-      if (!reachedOperations.has(operation.id))
-        reasons.add("operation-not-reached");
-    for (const check of checks) {
-      if (check.applicability === "not-applicable") continue;
-      applicableChecks++;
-      if (check.applicability === "unknown")
-        reasons.add("unknown-applicability");
-      if (!verifiedChecks.has(check.id)) reasons.add("verification-gap");
-    }
-  }
-  if (!applicableChecks) reasons.add("no-applicable-checks");
-  for (const code of diagnosticCodes) reasons.add(code);
-  return [...reasons].sort();
-}
-
-export function experienceAvailability(
-  current: CurrentCycleFacts,
-  observations: readonly ResolvedObservation[],
-  diagnostics: readonly Diagnostic[],
-  membership: ExperienceMembership,
-  methods: ReadonlyMap<string, Method>,
-  releaseIds: readonly string[],
-): ExperienceCells<CellAvailability> {
-  const scopes = plannedScopesByCell(current.slots, methods, membership.experienceIds);
-  const records = observations.map(({ record }) => record);
-  const diagnosticReasons = diagnosticReasonsByCell(
-    diagnostics,
-    current.cycleId,
-  );
-  const usable = records.filter((record) => usableOutcomes.has(record.outcome));
+/** Build indexes once, then retain only facts relevant to each declared cell. */
+export function availabilityFactsByCell(
+  { current, observations, diagnostics }: CurrentAvailabilityEvidence,
+  { catalogue, releaseIds }: ExperienceAxes,
+  attribution: AttributionRules,
+): ExperienceCells<CellAvailabilityFacts> {
+  const plannedByCell = plannedScopesByCell(current.slots, attribution);
+  const codesByCell = diagnosticCodesByCell(diagnostics, current.cycleId);
+  const usable = observations
+    .map(({ record }) => record)
+    .filter((record) =>
+      record.cycleId === current.cycleId && usableOutcomes.has(record.outcome),
+    );
   const verifiedChecks = new Set(
-    usable.flatMap((record) => (record.checkId ? [record.checkId] : [])),
+    usable.flatMap((record) => record.checkId ? [record.checkId] : []),
   );
-  const exercisedExperiences = usable.flatMap((record) =>
-    record.experienceIds.map((experienceId) => ({
-      experienceId,
-      releaseId: record.releaseId,
-    })),
+  const usableByCell = groupByExperienceAndRelease(
+    usable.flatMap((record) => record.experienceIds.map((experienceId) => ({
+      experienceId, releaseId: record.releaseId, observationId: record.id,
+    }))),
+    ({ observationId }) => observationId,
   );
-  const usableByCell = groupByExperienceAndRelease(exercisedExperiences);
   const executedSlots = new Set(
     current.executions.map((execution) => execution.slotId),
   );
   const reachedOperations = new Set(
     current.operations
       .filter((context) => usableOutcomes.has(context.operation.outcome))
-      .flatMap((context) =>
-        context.operation.planId ? [context.operation.planId] : [],
-      ),
+      .flatMap((context) => context.operation.planId ? [context.operation.planId] : []),
   );
-  return new Map(
-    membership.catalogue.experiences.map((experience) => [
-      experience.id,
-      new Map(
-        releaseIds.map((releaseId) => {
-          const reasons = completenessReasons(
-            (scopes.get(experience.id)?.get(releaseId) ?? []).map(
-              (membership) => membership.scope,
-            ),
-            executedSlots,
-            reachedOperations,
-            verifiedChecks,
-            (diagnosticReasons.get(experience.id)?.get(releaseId) ?? []).map(
-              (membership) => membership.code,
-            ),
-          );
-          const availability: Cell["availability"] = !usableByCell
-            .get(experience.id)
-            ?.has(releaseId)
-            ? "not-evaluated"
-            : reasons.length
-              ? "partial"
-              : "evaluated";
-          return [releaseId, { availability, reasons }];
-        }),
-      ),
-    ]),
-  );
+  return new Map(catalogue.map((experience) => [
+    experience.id,
+    new Map(releaseIds.map((releaseId) => {
+      const planned = plannedByCell.get(experience.id)?.get(releaseId) ?? [];
+      const reachedSlotIds = planned.map(({ slot }) => slot.id)
+        .filter((id) => executedSlots.has(id));
+      const reachedOperationIds = planned.flatMap(({ operations }) =>
+        operations.map((operation) => operation.id),
+      ).filter((id) => reachedOperations.has(id));
+      // A check may be satisfied without this cell receiving usable attribution.
+      const verifiedCheckIds = planned
+        .flatMap(({ checks }) => checks.map((check) => check.id))
+        .filter((id) => verifiedChecks.has(id));
+      return [releaseId, {
+        planned,
+        reached: {
+          slotIds: new Set(reachedSlotIds),
+          operationIds: new Set(reachedOperationIds),
+        },
+        verified: {
+          checkIds: new Set(verifiedCheckIds),
+          hasUsableResult: usableByCell.get(experience.id)?.has(releaseId) ?? false,
+        },
+        diagnosticCodes: codesByCell.get(experience.id)?.get(releaseId) ?? [],
+      }];
+    })),
+  ]));
+}
+
+/** What was planned, reached and verified determines exactly what is missing. */
+export function evaluateAvailabilityCell({
+  planned, reached, verified, diagnosticCodes,
+}: CellAvailabilityFacts): CellAvailability {
+  const reasons = new Set<string>();
+  if (!planned.length) reasons.add("not-planned");
+  let applicableChecks = 0;
+  for (const { slot, operations, checks } of planned) {
+    if (!slot.expectationsKnown) reasons.add("unknown-planned-scope");
+    if (!reached.slotIds.has(slot.id)) reasons.add("missing-execution");
+    for (const operation of operations)
+      if (!reached.operationIds.has(operation.id))
+        reasons.add("operation-not-reached");
+    for (const check of checks) {
+      if (check.applicability === "not-applicable") continue;
+      applicableChecks++;
+      if (check.applicability === "unknown") reasons.add("unknown-applicability");
+      if (!verified.checkIds.has(check.id)) reasons.add("verification-gap");
+    }
+  }
+  if (!applicableChecks) reasons.add("no-applicable-checks");
+  for (const code of diagnosticCodes) reasons.add(code);
+  return {
+    availability: !verified.hasUsableResult
+      ? "not-evaluated"
+      : reasons.size
+        ? "partial"
+        : "evaluated",
+    reasons: [...reasons].sort(),
+  };
+}
+
+export function experienceAvailability(
+  evidence: CurrentAvailabilityEvidence,
+  axes: ExperienceAxes,
+  attribution: AttributionRules,
+): ExperienceCells<CellAvailability> {
+  const facts = availabilityFactsByCell(evidence, axes, attribution);
+  return new Map([...facts].map(([experienceId, releases]) => [
+    experienceId,
+    new Map([...releases].map(([releaseId, cell]) => [
+      releaseId, evaluateAvailabilityCell(cell),
+    ])),
+  ]));
 }
 
 export function experienceJourneys(
-  operations: readonly OperationContext[],
-  slots: readonly Slot[],
-  methods: ReadonlyMap<string, Method>,
-  experienceIds: ExperienceLookup,
+  { operations, slots }: Pick<CurrentCycleFacts, "operations" | "slots">,
+  { methods, experienceIds }: AttributionRules,
 ): ReadonlyMap<string, readonly string[]> {
   const axeChecksBySlot = new Map(
     slots.map((slot) => [
@@ -287,31 +304,20 @@ export function experienceJourneys(
 
 /** Join independently calculated relations in authored row and release order. */
 export function projectExperiences(
-  catalogue: readonly Pick<ExperienceCatalogue["experiences"][number], "id" | "label">[],
-  releaseIds: readonly string[],
-  findingsByCell: ExperienceCells<readonly string[]>,
-  availabilityByCell: ExperienceCells<CellAvailability>,
-  journeysByExperience: ReadonlyMap<string, readonly string[]>,
+  { catalogue, releaseIds }: ExperienceAxes,
+  { findings, availability, journeys }: ExperienceRelations,
 ) {
   return catalogue.map((experience) => {
-    const journeyIds = [...(journeysByExperience.get(experience.id) ?? [])];
-    const releases = Object.fromEntries(
-      releaseIds.map((releaseId): [string, Cell] => {
-        const coverage = availabilityByCell.get(experience.id)!.get(releaseId)!;
-        const findingIds = [...(findingsByCell.get(experience.id)?.get(releaseId) ?? [])];
-        return [
-          releaseId,
-          {
-            ...coverage,
-            findingIds,
-            findingCount:
-              coverage.availability === "not-evaluated"
-                ? null
-                : findingIds.length,
-          },
-        ];
-      }),
-    );
+    const journeyIds = [...(journeys.get(experience.id) ?? [])];
+    const releases = Object.fromEntries(releaseIds.map((releaseId): [string, Cell] => {
+      const coverage = availability.get(experience.id)!.get(releaseId)!;
+      const findingIds = [...(findings.get(experience.id)?.get(releaseId) ?? [])];
+      return [releaseId, {
+        ...coverage,
+        findingIds,
+        findingCount: coverage.availability === "not-evaluated" ? null : findingIds.length,
+      }];
+    }));
     return {
       experienceId: experience.id,
       label: experience.label,

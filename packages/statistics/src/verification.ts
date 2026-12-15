@@ -1,10 +1,13 @@
 import { unique } from "./canonical.js";
 import { candidateKey } from "./correlation.js";
 import { actualCheckOperations, actualModalities } from "./normalize.js";
-import type { ExperienceLookup } from "./normalize.js";
-import type { ObservationProvenance, ResolvedObservation } from "./observations.js";
-import type { ExecutionContext, PlannedSlot } from "./selection.js";
-import type { Check, Method } from "./schema.js";
+import type {
+  AttributionRules, ObservationProvenance, ResolvedObservation,
+} from "./observations.js";
+import type {
+  ExecutionContext, PlannedSlot, PlannedExecutionScope,
+} from "./execution-view.js";
+import type { Check } from "./schema.js";
 import type {
   Diagnostic,
   ObservationRecord,
@@ -57,11 +60,12 @@ export function actualVerifications(
 
 function derivePlannedVerification(
   { cycle, execution, slot }: ExecutionContext,
-  check: Readonly<Check>,
-  observations: readonly ObservationRecord[],
+  { check, observations }: {
+    readonly check: Readonly<Check>;
+    readonly observations: readonly ObservationRecord[];
+  },
   lookups: PlannedVerificationLookups,
-  method: Method,
-  experienceIds: ExperienceLookup,
+  { methods, experienceIds }: AttributionRules,
   productId: string,
 ): PlannedVerification {
   if (observations.length) {
@@ -126,7 +130,7 @@ function derivePlannedVerification(
     reason:
       check.applicability === "unknown" ? "unknown-applicability" : outcome,
   };
-  const key = candidateKey(productId, method, {
+  const key = candidateKey(productId, methods.get(check.methodId)!, {
     ...check,
     actualModalities: {
       ...check.intendedModalities,
@@ -161,8 +165,7 @@ function derivePlannedVerification(
 
 function missingExecutionVerification(
   { cycle, slot }: PlannedSlot,
-  methods: ReadonlyMap<string, Method>,
-  experienceIds: ExperienceLookup,
+  { methods, experienceIds }: AttributionRules,
   productId: string,
 ): PlannedVerification {
   const verifications = slot.checks.map((check): VerificationEntry => {
@@ -217,12 +220,10 @@ function missingExecutionVerification(
 
 /** Missing obligations remain planned evidence; they never become observations. */
 export function plannedVerificationGaps(
-  plans: readonly PlannedSlot[],
-  executions: readonly ExecutionContext[],
+  { plans, executions }: PlannedExecutionScope,
   observations: readonly ResolvedObservation[],
   lookups: PlannedVerificationLookups,
-  methods: ReadonlyMap<string, Method>,
-  experienceIds: ExperienceLookup,
+  attribution: AttributionRules,
   productId: string,
 ) {
   const byExecution = Map.groupBy(observations, ({ record }) => record.executionId);
@@ -233,8 +234,8 @@ export function plannedVerificationGaps(
     );
     return context.slot.checks.map((check) =>
       derivePlannedVerification(
-        context, check, byCheck.get(check.id) ?? [], lookups,
-        methods.get(check.methodId)!, experienceIds, productId,
+        context, { check, observations: byCheck.get(check.id) ?? [] },
+        lookups, attribution, productId,
       ),
     );
   });
@@ -242,7 +243,7 @@ export function plannedVerificationGaps(
   const missing = plans
     .filter(({ slot }) => !executedSlots.has(slot.id))
     .map((plan) =>
-      missingExecutionVerification(plan, methods, experienceIds, productId),
+      missingExecutionVerification(plan, attribution, productId),
     );
   const planned = [...actualPlans, ...missing];
   return {
