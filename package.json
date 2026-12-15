@@ -8,11 +8,8 @@
     "pnpm": "11.25.0"
   },
   "scripts": {
-    "mock": "node packages/statistics/test/fixtures/generate.mjs --out .data/mock/evaluations.json",
     "stats": "pnpm --filter @nextcloud-observatory/statistics build && node packages/statistics/dist/cli.js",
-    "stats:mock": "pnpm mock && pnpm stats --input .data/mock/evaluations.json --experiences observatories/nextcloud/experiences.yaml --issues packages/statistics/test/fixtures/issues.yaml --snapshots packages/statistics/test/fixtures/issue-snapshots.json --as-of 2026-12-14T09:00:00Z",
     "test": "pnpm -r test",
-    "test:stats": "pnpm --filter @nextcloud-observatory/statistics test",
     "check:stats": "pnpm --filter @nextcloud-observatory/statistics check"
   }
 }

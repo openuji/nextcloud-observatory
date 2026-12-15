@@ -1,9 +1,5 @@
 export { generate } from "./generate.js";
-export { publish, validateDataset } from "./publish.js";
-export type * from "./schema.js";
+export { generateExperiences } from "./views/experiences.js";
+export { generateFindings } from "./views/findings.js";
+export { generateFindingDetails } from "./views/finding.js";
 export type * from "./types.js";
-export type {
-  FindingSubject,
-  FocusFindingSubject,
-  AxeFindingSubject,
-} from "./correlation.js";
