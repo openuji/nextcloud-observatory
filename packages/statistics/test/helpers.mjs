@@ -47,14 +47,18 @@ export function report(inputs = baselineInputs(), overrides = {}) {
   return result;
 }
 export const observations = (input) =>
-  input.cycles.flatMap((c) => c.executions.flatMap((e) => e.observations));
+  input.evaluationRounds.flatMap((c) =>
+    c.executions.flatMap((e) => e.observations),
+  );
 export const operations = (input) =>
-  input.cycles.flatMap((c) =>
+  input.evaluationRounds.flatMap((c) =>
     c.executions.flatMap((e) =>
       e.segments.flatMap((s) => s.paths.flatMap((p) => p.operations)),
     ),
   );
 export const onlyDetail = (dataset) => Object.values(dataset.details)[0];
-export const verification = (detail, cycleId, releaseId) =>
-  detail.history.find((v) => v.cycleId === cycleId && v.releaseId === releaseId)
-    .results;
+export const verification = (detail, evaluationRoundId, releaseId) =>
+  detail.history.find(
+    (v) =>
+      v.evaluationRoundId === evaluationRoundId && v.releaseId === releaseId,
+  ).results;

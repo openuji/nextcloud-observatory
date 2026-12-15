@@ -1,17 +1,19 @@
 import { unique, byId } from "./canonical.js";
-import { semanticCandidate } from "./correlation.js";
+import {
+  focusFindingSubject,
+  axeFindingSubject,
+  findingSubjectKey,
+  focusRestoreCheckKind,
+} from "./correlation.js";
 import {
   actualModalities,
   isActualOutcome,
+  observationOperationIds,
 } from "./normalize.js";
 import type { ExperienceLookup } from "./normalize.js";
-import type { SemanticCandidate } from "./correlation.js";
+import type { FindingSubject } from "./correlation.js";
 import type { ExecutionContext } from "./execution-view.js";
-import type {
-  Method,
-  Observation,
-  ReportSelection,
-} from "./schema.js";
+import type { Observation, ReportSelection } from "./schema.js";
 import type {
   Diagnostic,
   ObservationRecord,
@@ -24,111 +26,108 @@ export const incompleteDiagnosticCodes: ReadonlySet<string> = new Set([
   "uncorrelated-failure",
   "invalid-result",
   "unattributed-observation",
+  "unknown-return-operation",
+  "unsupported-check-kind",
 ]);
 export interface ResolvedObservation {
   readonly record: ObservationRecord;
-  readonly candidate?: SemanticCandidate;
+  readonly subject?: FindingSubject;
+  readonly findingSubjectKey?: string;
 }
 export interface ObservationProvenance {
   readonly operations: ReadonlyMap<string, OperationContext>;
   readonly paths: ReadonlyMap<string, Trace>;
 }
 export interface AttributionRules {
-  readonly methods: ReadonlyMap<string, Method>;
   readonly experienceIds: ExperienceLookup;
 }
 
 function attributableSubjects(
-  observation: Readonly<Observation>,
-  method: Readonly<Method>,
-  contexts: ReadonlyMap<string, OperationContext>,
+  obs: Readonly<Observation>,
+  operations: ReadonlyMap<string, OperationContext>,
 ): string[] {
-  if (method.kind === "focus-restoration")
-    return Object.entries(observation.roleOperationIds)
-      .filter(([role]) => role === "invoking" || role === "returning")
-      .map(([, id]) => contexts.get(id)!)
-      .filter((context) => context.operation.inScope)
-      .map((context) => context.operation.subjectId);
-  const controlIds = observation.roleOperationIds.control
-    ? [observation.roleOperationIds.control]
-    : observation.targetOperationIds.length
-      ? observation.targetOperationIds
-      : [observation.atOperationId];
-  const operationSubjects = controlIds
-    .map((id) => contexts.get(id)!)
-    .filter((context) => context.operation.inScope)
-    .map((context) => context.operation.subjectId);
+  const ids =
+    obs.type === "check-result" && obs.checkKind === focusRestoreCheckKind
+      ? [obs.invokingOperationId, obs.returningOperationId]
+      : obs.type === "axe-node"
+        ? [obs.controlOperationId ?? obs.checkpointOperationId]
+        : [];
   return [
-    ...operationSubjects,
-    ...(observation.roles.control ? [observation.roles.control] : []),
+    ...ids.flatMap((id) => {
+      const op = operations.get(id ?? "")?.operation;
+      return op?.inScope ? [op.subjectId] : [];
+    }),
+    ...(obs.type === "axe-node" && obs.controlId ? [obs.controlId] : []),
   ];
 }
-
-/** An actual result, its attribution and its correlation are resolved together. */
 function resolveObservation(
-  provenanceLookup: ObservationProvenance,
-  { methods, experienceIds: experienceLookup }: AttributionRules,
-  { cycle, execution, slot }: ExecutionContext,
+  provenance: ObservationProvenance,
+  { experienceIds: experienceLookup }: AttributionRules,
+  { round, execution, plannedExecution }: ExecutionContext,
   obs: Readonly<Observation>,
   selection: ObservationSelection,
 ): { observation?: ResolvedObservation; diagnostics: Diagnostic[] } {
   if (obs.observedAt && Date.parse(obs.observedAt) > Date.parse(selection.asOf))
     return { diagnostics: [] };
-  const contexts = unique([
-    ...obs.operationIds,
-    obs.atOperationId,
-    ...obs.targetOperationIds,
-    ...Object.values(obs.roleOperationIds),
-  ]).map((id) => provenanceLookup.operations.get(id)!);
-  const contextsById = new Map(
-    contexts.map((context) => [context.operation.id, context]),
+  const contexts = observationOperationIds(obs).map(
+    (id) => provenance.operations.get(id)!,
   );
   const scoped = contexts.filter((context) => context.operation.inScope);
   if (!scoped.length) return { diagnostics: [] };
-  const provenance = {
-    cycleId: cycle.id,
+  const refs = {
+    evaluationRoundId: round.id,
     releaseId: execution.releaseId,
-    slotId: slot.id,
+    plannedExecutionId: plannedExecution.id,
     observationId: obs.id,
   };
   const possibleSubjects = scoped.map((context) => context.operation.subjectId);
   if (
     !isActualOutcome(obs.outcome) ||
-    contextsById.get(obs.atOperationId)!.operation.outcome === "not-executed"
+    provenance.operations.get(obs.checkpointOperationId)!.operation.outcome ===
+      "not-executed" ||
+    (obs.type === "axe-node" &&
+      {
+        violations: "failed",
+        passes: "passed",
+        incomplete: "unverifiable",
+        inapplicable: "not-applicable",
+      }[obs.category] !== obs.outcome)
   )
     return {
       diagnostics: [
         {
           code: "invalid-result",
           message:
-            "Unrecognized outcome or observation checkpoint was not reached",
-          ...provenance,
+            "Unrecognized outcome, inconsistent audit category or checkpoint was not reached",
+          ...refs,
           experienceIds: experienceLookup(possibleSubjects),
           record: obs,
         },
       ],
     };
-  const method = methods.get(obs.methodId)!;
   const experienceIds = experienceLookup(
-    attributableSubjects(obs, method, contextsById),
+    attributableSubjects(obs, provenance.operations),
   );
   const possibleExperienceIds = experienceIds.length
     ? experienceIds
     : experienceLookup(possibleSubjects);
+  const modalities =
+    obs.type === "check-result"
+      ? actualModalities(obs, provenance.operations)
+      : {};
   const record: ObservationRecord = {
     ...obs,
     outcome: obs.outcome,
-    cycleId: cycle.id,
-    cycleFinishedAt: cycle.finishedAt!,
-    releaseId: execution.releaseId,
-    slotId: slot.id,
+    ...refs,
+    evaluationRoundFinishedAt: round.finishedAt!,
+    inputModeId: plannedExecution.inputModeId,
     executionId: execution.id,
     journeyIds: unique(scoped.map((context) => context.segment.journeyId)),
     segmentIds: unique(contexts.map((context) => context.segment.id)),
     pathIds: unique(contexts.map((context) => context.path.id)),
     environment: execution.environment,
     experienceIds,
-    actualModalities: actualModalities(obs, contextsById),
+    ...modalities,
     attempts: contexts
       .flatMap((context) => context.operation.attempts)
       .sort(byId),
@@ -136,47 +135,81 @@ function resolveObservation(
       contexts.flatMap((context) =>
         [
           context.operation.materialisationId,
-          ...context.operation.attempts.map(
-            (attempt) => attempt.materialisationId,
-          ),
+          ...context.operation.attempts.map((a) => a.materialisationId),
         ].filter((id): id is string => !!id),
       ),
     ),
   };
-  const attributionDiagnostics: Diagnostic[] = experienceIds.length
-    ? []
-    : [
-        {
-          code: "unattributed-observation",
-          message: "No explicit experience association",
-          ...provenance,
-          experienceIds: possibleExperienceIds,
-          record,
-        },
-      ];
-  const candidate = semanticCandidate(selection.productId, method, record);
-  const correlationDiagnostics: Diagnostic[] =
-    !candidate && record.outcome === "failed"
-      ? [
-          {
-            code: "uncorrelated-failure",
-            message:
-              "Required semantic identity or actual modality is unavailable",
-            ...provenance,
-            experienceIds: possibleExperienceIds,
-            record: {
-              observation: record,
-              paths: record.pathIds.map((id) => provenanceLookup.paths.get(id)),
-            },
-          },
-        ]
-      : [];
+  const subject =
+    obs.type === "check-result"
+      ? focusFindingSubject(selection.productId, { ...obs, ...modalities })
+      : axeFindingSubject(selection.productId, obs);
+  const diagnostics: Diagnostic[] = [];
+  if (
+    record.outcome === "unverifiable" &&
+    record.type === "check-result" &&
+    record.rawResult
+  )
+    diagnostics.push({
+      code: "unverifiable-source-result",
+      message: "Source failure lacks independently established defect evidence",
+      ...refs,
+      experienceIds: possibleExperienceIds,
+      record: {
+        observation: record,
+        paths: record.pathIds.map((id) => provenance.paths.get(id)),
+      },
+    });
+  if (!experienceIds.length)
+    diagnostics.push({
+      code: "unattributed-observation",
+      message: "No explicit experience association",
+      ...refs,
+      experienceIds: possibleExperienceIds,
+      record,
+    });
+  if (obs.type === "check-result" && obs.checkKind !== focusRestoreCheckKind)
+    diagnostics.push({
+      code: "unsupported-check-kind",
+      message:
+        "No source-specific attribution/correlation rule for this check kind",
+      ...refs,
+      experienceIds: possibleExperienceIds,
+      record,
+    });
+  if (
+    obs.type === "check-result" &&
+    obs.checkKind === focusRestoreCheckKind &&
+    !obs.returningOperationId
+  )
+    diagnostics.push({
+      code: "unknown-return-operation",
+      message:
+        "Return occurrence is not uniquely supported by checkpoint provenance",
+      ...refs,
+      experienceIds: possibleExperienceIds,
+      record,
+    });
+  if (!subject && record.outcome === "failed")
+    diagnostics.push({
+      code: "uncorrelated-failure",
+      message: "Required semantic identity or actual modality is unavailable",
+      ...refs,
+      experienceIds: possibleExperienceIds,
+      record: {
+        observation: record,
+        paths: record.pathIds.map((id) => provenance.paths.get(id)),
+      },
+    });
   return {
-    observation: { record, candidate },
-    diagnostics: [...attributionDiagnostics, ...correlationDiagnostics],
+    observation: {
+      record,
+      subject,
+      findingSubjectKey: subject ? findingSubjectKey(subject) : undefined,
+    },
+    diagnostics,
   };
 }
-
 export function resolveObservations(
   executions: readonly ExecutionContext[],
   provenance: ObservationProvenance,
@@ -184,10 +217,8 @@ export function resolveObservations(
   selection: ObservationSelection,
 ) {
   const resolved = executions.flatMap((execution) =>
-    execution.execution.observations.map((observation) =>
-      resolveObservation(
-        provenance, attribution, execution, observation, selection,
-      ),
+    execution.execution.observations.map((obs) =>
+      resolveObservation(provenance, attribution, execution, obs, selection),
     ),
   );
   return {

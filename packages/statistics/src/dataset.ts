@@ -1,7 +1,6 @@
 import { canonical, digest, unique } from "./canonical.js";
 import { incompleteDiagnosticCodes } from "./observations.js";
 import type { SelectedEvaluation } from "./selection.js";
-import type { Method } from "./schema.js";
 import type {
   Diagnostic,
   Evidence,
@@ -26,7 +25,6 @@ export function assembleDataset(
     readonly sourceRevision: string;
     readonly mappingRevision: string;
     readonly issueRevision: string;
-    readonly methods: readonly Pick<Method, "id" | "version">[];
   },
   selection: SelectedEvaluation,
   { experiences, summaries, details }: PublishedProjections,
@@ -42,9 +40,9 @@ export function assembleDataset(
       incompleteDiagnosticCodes.has(diagnostic.code),
     );
   const envelope = {
-    schemaVersion: 1 as const,
+    schemaVersion: 2 as const,
     publicationRevision: "",
-    cycleId: selection.current.id,
+    evaluationRoundId: selection.current.id,
   };
   return {
     manifest: {
@@ -54,18 +52,14 @@ export function assembleDataset(
       population: selection.population,
       scope: selection.scope,
       releaseIds: selection.releaseIds,
-      cycleFinishedAt: selection.current.finishedAt!,
+      evaluationRoundFinishedAt: selection.current.finishedAt!,
       asOf: selection.asOf,
       issueAsOf: selection.issueAsOf,
       revisions: {
         source: metadata.sourceRevision,
         mapping: metadata.mappingRevision,
         issues: metadata.issueRevision,
-        correlation: 1,
-        methods: metadata.methods.map(({ id, version }) => ({
-          id,
-          version,
-        })),
+        correlation: 2,
       },
       paths: {
         experiences: "experiences.json",

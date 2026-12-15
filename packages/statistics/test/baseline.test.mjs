@@ -6,8 +6,11 @@ import { baselineInputs, readJSON, report, verification } from "./helpers.mjs";
 
 function assertBaseline(dataset) {
   const rows = dataset.experiences.experiences;
-  assert.equal(dataset.manifest.cycleId, "cycle-3");
-  assert.equal(dataset.manifest.cycleFinishedAt, "2026-12-14T09:00:00Z");
+  assert.equal(dataset.manifest.evaluationRoundId, "cycle-3");
+  assert.equal(
+    dataset.manifest.evaluationRoundFinishedAt,
+    "2026-12-14T09:00:00Z",
+  );
   assert.deepEqual(dataset.manifest.releaseIds, [
     "33.0.12",
     "34.0.7",
@@ -72,34 +75,34 @@ function assertBaseline(dataset) {
         (set) => set.length === 0,
       ),
     );
-  for (const [cycle, expected] of [
+  for (const [round, expected] of [
     ["cycle-2", ["failed", "failed", "passed"]],
     ["cycle-3", ["failed", "passed", "passed"]],
   ]) {
     for (const [i, release] of dataset.manifest.releaseIds.entries()) {
-      const results = verification(dataset.details.F3, cycle, release);
+      const results = verification(dataset.details.F3, round, release);
       assert.equal(results[expected[i]].length, 1);
       assert.equal(Object.values(results).flat().length, 1);
     }
   }
   assert.equal(
     dataset.details.F3.observations.filter(
-      (o) => o.cycleId === "cycle-2" && o.outcome === "failed",
+      (o) => o.evaluationRoundId === "cycle-2" && o.outcome === "failed",
     ).length,
     2,
   );
   assert.equal(
     dataset.details.F3.observations.filter(
-      (o) => o.cycleId === "cycle-3" && o.outcome === "failed",
+      (o) => o.evaluationRoundId === "cycle-3" && o.outcome === "failed",
     ).length,
     1,
   );
   assert.equal(
-    dataset.details.F3.summary.firstFailureCycleFinishedAt,
+    dataset.details.F3.summary.firstFailureRoundFinishedAt,
     "2026-12-10T09:00:00Z",
   );
   assert.equal(
-    dataset.details.F3.summary.lastFailureCycleFinishedAt,
+    dataset.details.F3.summary.lastFailureRoundFinishedAt,
     "2026-12-14T09:00:00Z",
   );
   assert.ok(
@@ -109,7 +112,7 @@ function assertBaseline(dataset) {
     dataset.details.F2.observations.some(
       (o) =>
         o.releaseId === "35.0.4" &&
-        o.cycleId === "cycle-2" &&
+        o.evaluationRoundId === "cycle-2" &&
         o.materialisationRefs.includes("keyboard/a1/variant-2"),
     ),
   );
@@ -131,9 +134,9 @@ test("unchanged supplied original fixture matches the same literal expectations 
     ),
   );
 });
-test("only the selected cycle contributes to current counts", () => {
+test("only the selected round contributes to current counts", () => {
   const dataset = report(undefined, {
-    cycleId: "cycle-2",
+    evaluationRoundId: "cycle-2",
     asOf: "2026-12-10T09:00:00Z",
   });
   assert.equal(dataset.details.F3.summary.failureObservationCount, 2);
@@ -142,7 +145,9 @@ test("only the selected cycle contributes to current counts", () => {
     "34.0.7",
   ]);
   assert.ok(
-    dataset.details.F3.observations.every((o) => o.cycleId === "cycle-2"),
+    dataset.details.F3.observations.every(
+      (o) => o.evaluationRoundId === "cycle-2",
+    ),
   );
   assert.equal(dataset.details.F3.summary.issues[0].status, "unknown");
 });
@@ -183,11 +188,11 @@ test("supplied blocked, missing, unverifiable, absent and unexecuted cases prese
     dataset.manifest.diagnostics.some((d) => d.code === "missing-execution"),
   );
 });
-test("latest completed cycle is selected even if all actual executions are absent", () => {
+test("latest completed round is selected even if all actual executions are absent", () => {
   const input = makeBaseline();
-  input.cycles.at(-1).executions = [];
+  input.evaluationRounds.at(-1).executions = [];
   const dataset = report(baselineInputs(input));
-  assert.equal(dataset.manifest.cycleId, "cycle-3");
+  assert.equal(dataset.manifest.evaluationRoundId, "cycle-3");
   assert.equal(dataset.findings.findings.length, 3);
   assert.ok(
     dataset.findings.findings.every((f) => f.failureObservationCount === 0),
@@ -198,8 +203,8 @@ test("latest completed cycle is selected even if all actual executions are absen
         v.results["not-executed"].length === 1 &&
         v.results["not-executed"][0].executionId === null &&
         v.results["not-executed"][0].observationId === undefined &&
-        v.results["not-executed"][0].plannedCheck.intendedModalities
-          .invoking === "keyboard",
+        v.results["not-executed"][0].plannedCheck.intendedInvokingModalityId ===
+          "keyboard",
     ),
   );
   assert.ok(

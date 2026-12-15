@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cycle, addExecution } from "./fixtures/builders.mjs";
+import { round, addExecution } from "./fixtures/builders.mjs";
 import { makeCorrelation } from "./fixtures/correlation.mjs";
 import {
   baselineInputs,
@@ -11,7 +11,7 @@ import {
 
 test("historical findings remain when current verification is omitted", () => {
   const input = makeCorrelation({ subsequent: true });
-  for (const execution of input.cycles[1].executions)
+  for (const execution of input.evaluationRounds[1].executions)
     execution.observations = [];
   const detail = onlyDetail(report(correlationInputs(input)));
   assert.equal(detail.summary.failureObservationCount, 0);
@@ -19,11 +19,11 @@ test("historical findings remain when current verification is omitted", () => {
   assert.deepEqual(detail.summary.currentExperienceIds, []);
   assert.deepEqual(detail.summary.experienceIds, ["actions", "details"]);
   assert.equal(
-    detail.summary.lastFailureCycleFinishedAt,
+    detail.summary.lastFailureRoundFinishedAt,
     "2026-12-13T09:00:00Z",
   );
   assert.equal(
-    detail.summary.lastEvaluatedCycleFinishedAt,
+    detail.summary.lastEvaluatedRoundFinishedAt,
     "2026-12-13T09:00:00Z",
   );
   assert.ok(
@@ -32,10 +32,10 @@ test("historical findings remain when current verification is omitted", () => {
 });
 test("later repeated failure retains identity and factual dates without a lifecycle classifier", () => {
   const input = makeCorrelation({ subsequent: true });
-  for (const execution of input.cycles[1].executions)
+  for (const execution of input.evaluationRounds[1].executions)
     for (const obs of execution.observations) obs.outcome = "passed";
-  const c = cycle("correlation-3", "2026-12-15");
-  input.cycles.push(c);
+  const c = round("correlation-3", "2026-12-15");
+  input.evaluationRounds.push(c);
   addExecution(input, c, {
     release: "33.0.12",
     journey: "repeat",
@@ -45,10 +45,10 @@ test("later repeated failure retains identity and factual dates without a lifecy
     paths: [{ id: "repeated", subjects: ["open-settings", "close-settings"] }],
     checks: [
       {
-        method: "focus/restore@1",
+        checkKind: "urn:openuji:check:focus-restore",
         path: "repeated",
         invoking: "open-settings",
-        at: "close-settings",
+        returning: "close-settings",
         outcome: "failed",
       },
     ],
@@ -62,30 +62,30 @@ test("later repeated failure retains identity and factual dates without a lifecy
   );
   assert.equal(detail.summary.failureObservationCount, 1);
   assert.equal(
-    detail.summary.firstFailureCycleFinishedAt,
+    detail.summary.firstFailureRoundFinishedAt,
     "2026-12-13T09:00:00Z",
   );
   assert.equal(
-    detail.summary.lastFailureCycleFinishedAt,
+    detail.summary.lastFailureRoundFinishedAt,
     "2026-12-15T09:00:00Z",
   );
   assert.equal(
-    detail.summary.lastEvaluatedCycleFinishedAt,
+    detail.summary.lastEvaluatedRoundFinishedAt,
     "2026-12-15T09:00:00Z",
   );
   assert.ok(!("lifecycle" in detail));
 });
 test("actual unverifiable results advance last evaluated date without advancing last failure date", () => {
   const input = makeCorrelation({ subsequent: true });
-  for (const execution of input.cycles[1].executions)
+  for (const execution of input.evaluationRounds[1].executions)
     for (const obs of execution.observations) obs.outcome = "unverifiable";
   const detail = onlyDetail(report(correlationInputs(input)));
   assert.equal(
-    detail.summary.lastFailureCycleFinishedAt,
+    detail.summary.lastFailureRoundFinishedAt,
     "2026-12-13T09:00:00Z",
   );
   assert.equal(
-    detail.summary.lastEvaluatedCycleFinishedAt,
+    detail.summary.lastEvaluatedRoundFinishedAt,
     "2026-12-14T09:00:00Z",
   );
   assert.equal(detail.summary.failureObservationCount, 0);
@@ -100,11 +100,11 @@ test("issue snapshots are independently as-of bounded and closure never alters f
   });
   assert.equal(report(inputs).details.F1.summary.issues[0].status, "open");
   const earlier = report(inputs, {
-    cycleId: "cycle-2",
+    evaluationRoundId: "cycle-2",
     issueAsOf: "2026-12-10T20:00:00Z",
   });
   assert.equal(earlier.details.F3.summary.issues[0].status, "open");
-  const closed = report(inputs, { cycleId: "cycle-2" });
+  const closed = report(inputs, { evaluationRoundId: "cycle-2" });
   assert.equal(closed.details.F3.summary.issues[0].status, "closed");
   assert.equal(closed.details.F3.summary.failureObservationCount, 2);
   assert.deepEqual(closed.details.F3.summary.affectedReleases, [

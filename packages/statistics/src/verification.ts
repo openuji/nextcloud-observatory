@@ -1,13 +1,25 @@
 import { unique } from "./canonical.js";
-import { candidateKey } from "./correlation.js";
-import { actualCheckOperations, actualModalities } from "./normalize.js";
+import {
+  focusFindingSubject,
+  axeFindingSubject,
+  findingSubjectKey,
+} from "./correlation.js";
+import {
+  actualCheckOperations,
+  actualModalities,
+  isAuditScopeComplete,
+} from "./normalize.js";
 import type {
-  AttributionRules, ObservationProvenance, ResolvedObservation,
+  AttributionRules,
+  ObservationProvenance,
+  ResolvedObservation,
 } from "./observations.js";
 import type {
-  ExecutionContext, PlannedSlot, PlannedExecutionScope,
+  ExecutionContext,
+  PlannedExecutionContext,
+  PlannedExecutionScope,
 } from "./execution-view.js";
-import type { Check } from "./schema.js";
+import type { Check, PlannedAuditScope } from "./schema.js";
 import type {
   Diagnostic,
   ObservationRecord,
@@ -15,11 +27,9 @@ import type {
   Outcome,
   VerificationRef,
 } from "./types.js";
-
 export interface VerificationEntry {
-  // Correlation is optional; the verification and its provenance remain factual.
-  readonly key?: string;
-  readonly cycleId: string;
+  readonly findingSubjectKey?: string;
+  readonly evaluationRoundId: string;
   readonly releaseId: string;
   readonly outcome: Outcome;
   readonly ref: VerificationRef;
@@ -30,73 +40,67 @@ interface PlannedVerification {
 }
 interface PlannedVerificationLookups extends ObservationProvenance {
   readonly operationsByExecutionPlan: ReadonlyMap<
-    string, ReadonlyMap<string, readonly OperationContext[]>
+    string,
+    ReadonlyMap<string, readonly OperationContext[]>
   >;
 }
-
 export function actualVerifications(
   observations: readonly ResolvedObservation[],
   checks: ReadonlyMap<string, Check>,
 ): VerificationEntry[] {
-  return observations.map(({ record, candidate }) => ({
-    key: candidate?.key,
-    cycleId: record.cycleId,
+  return observations.map(({ record, findingSubjectKey }) => ({
+    findingSubjectKey,
+    evaluationRoundId: record.evaluationRoundId,
     releaseId: record.releaseId,
     outcome: record.outcome,
     ref: {
       id: record.id,
       observationId: record.id,
-      checkId: record.checkId,
-      slotId: record.slotId,
+      ...(record.type === "check-result" ? { checkId: record.checkId } : {}),
+      plannedExecutionId: record.plannedExecutionId,
       executionId: record.executionId,
       pathIds: record.pathIds,
       operationIds: record.operationIds,
       applicability:
-        checks.get(record.checkId ?? "")?.applicability ?? "applicable",
+        record.type === "check-result"
+          ? (checks.get(record.checkId)?.applicability ?? "applicable")
+          : "applicable",
       ...(record.reason ? { reason: record.reason } : {}),
     },
   }));
 }
-
+function plannedKey(
+  productId: string,
+  check: Readonly<Check>,
+  modalities: {
+    invokingModalityId?: string;
+    returningModalityId?: string;
+  } = {},
+) {
+  const subject = focusFindingSubject(productId, {
+    ...check,
+    invokingModalityId:
+      modalities.invokingModalityId ?? check.intendedInvokingModalityId,
+    returningModalityId:
+      modalities.returningModalityId ?? check.intendedReturningModalityId,
+  });
+  return subject ? findingSubjectKey(subject) : undefined;
+}
 function derivePlannedVerification(
-  { cycle, execution, slot }: ExecutionContext,
-  { check, observations }: {
-    readonly check: Readonly<Check>;
-    readonly observations: readonly ObservationRecord[];
-  },
+  { round, execution, plannedExecution }: ExecutionContext,
+  check: Readonly<Check>,
+  observations: readonly ObservationRecord[],
   lookups: PlannedVerificationLookups,
-  { methods, experienceIds }: AttributionRules,
+  { experienceIds }: AttributionRules,
   productId: string,
 ): PlannedVerification {
-  if (observations.length) {
-    const contradictory =
-      observations.some((record) => record.outcome === "failed") &&
-      observations.some((record) => record.outcome === "passed");
-    return {
-      verifications: [],
-      diagnostics: contradictory
-        ? [
-            {
-              code: "contradictory-results",
-              message: "Both passed and failed results are retained",
-              cycleId: cycle.id,
-              releaseId: slot.releaseId,
-              slotId: slot.id,
-              record: {
-                checkId: check.id,
-                observationIds: observations.map((record) => record.id),
-              },
-            },
-          ]
-        : [],
-    };
-  }
+  if (observations.length) return { verifications: [], diagnostics: [] };
   const operationIds = new Set([
-    check.atOperationId,
-    ...check.targetOperationIds,
-    ...Object.values(check.roleOperationIds),
+    check.checkpointOperationId,
+    check.targetOperationId,
+    check.returningOperationId,
   ]);
-  const plannedOperations = slot.operations.filter((operation) =>
+  const plannedOperations = plannedExecution.operations.filter((operation) =>
     operationIds.has(operation.id),
   );
   if (!plannedOperations.some((operation) => operation.inScope))
@@ -114,69 +118,66 @@ function derivePlannedVerification(
       : reached
         ? "missing-result"
         : "not-executed";
-  const related = [actual.checkpoint, ...actual.targets].filter(
+  const related = [actual.checkpoint, actual.invoking, actual.returning].filter(
     (context) => !!context,
   );
   const ref: VerificationRef = {
     id: `${check.id}/execution/${encodeURIComponent(execution.id)}`,
     checkId: check.id,
-    slotId: slot.id,
+    plannedExecutionId: plannedExecution.id,
     executionId: execution.id,
     pathIds: unique(related.map((context) => context.path.id)),
     operationIds: unique(related.map((context) => context.operation.id)),
     applicability: check.applicability,
     plannedCheck: check,
-    plannedOperations: slot.operations,
+    plannedOperations: plannedExecution.operations,
     reason:
       check.applicability === "unknown" ? "unknown-applicability" : outcome,
   };
-  const key = candidateKey(productId, methods.get(check.methodId)!, {
-    ...check,
-    actualModalities: {
-      ...check.intendedModalities,
-      ...actualModalities(actual, lookups.operations),
-    },
-  });
   return {
     verifications: [
-      { key, cycleId: cycle.id, releaseId: slot.releaseId, outcome, ref },
+      {
+        findingSubjectKey: plannedKey(
+          productId,
+          check,
+          actualModalities(actual, lookups.operations),
+        ),
+        evaluationRoundId: round.id,
+        releaseId: plannedExecution.releaseId,
+        outcome,
+        ref,
+      },
     ],
     diagnostics: [
       {
         code: outcome,
         message: "Planned check has no usable actual result",
-        cycleId: cycle.id,
-        releaseId: slot.releaseId,
-        slotId: slot.id,
+        evaluationRoundId: round.id,
+        releaseId: plannedExecution.releaseId,
+        plannedExecutionId: plannedExecution.id,
         experienceIds: experienceIds(
           plannedOperations
-            .filter((operation) => operation.inScope)
-            .map((operation) => operation.subjectId),
+            .filter((op) => op.inScope)
+            .map((op) => op.subjectId),
         ),
         record: {
           ...ref,
-          roles: check.roles,
           paths: ref.pathIds.map((id) => lookups.paths.get(id)),
         },
       },
     ],
   };
 }
-
 function missingExecutionVerification(
-  { cycle, slot }: PlannedSlot,
-  { methods, experienceIds }: AttributionRules,
+  { round, plannedExecution }: PlannedExecutionContext,
+  { experienceIds }: AttributionRules,
   productId: string,
 ): PlannedVerification {
-  const verifications = slot.checks.map((check): VerificationEntry => {
-    const key = candidateKey(productId, methods.get(check.methodId)!, {
-      ...check,
-      actualModalities: check.intendedModalities ?? {},
-    });
-    return {
-      key,
-      cycleId: cycle.id,
-      releaseId: slot.releaseId,
+  return {
+    verifications: plannedExecution.checks.map((check) => ({
+      findingSubjectKey: plannedKey(productId, check),
+      evaluationRoundId: round.id,
+      releaseId: plannedExecution.releaseId,
       outcome:
         check.applicability === "not-applicable"
           ? "not-applicable"
@@ -184,41 +185,130 @@ function missingExecutionVerification(
       ref: {
         id: `${check.id}/missing-execution`,
         checkId: check.id,
-        slotId: slot.id,
+        plannedExecutionId: plannedExecution.id,
         executionId: null,
         operationIds: [],
         pathIds: [],
         applicability: check.applicability,
         reason: "missing-execution",
         plannedCheck: check,
-        plannedOperations: slot.operations,
+        plannedOperations: plannedExecution.operations,
       },
-    };
-  });
-  return {
-    verifications,
+    })),
     diagnostics: [
       {
         code: "missing-execution",
-        message: "Planned slot has no execution record",
-        cycleId: cycle.id,
-        releaseId: slot.releaseId,
-        slotId: slot.id,
+        message: "Planned execution has no execution record",
+        evaluationRoundId: round.id,
+        releaseId: plannedExecution.releaseId,
+        plannedExecutionId: plannedExecution.id,
         experienceIds: experienceIds(
-          slot.operations
-            .filter((operation) => operation.inScope)
-            .map((operation) => operation.subjectId),
+          plannedExecution.operations
+            .filter((op) => op.inScope)
+            .map((op) => op.subjectId),
         ),
         record: {
-          plannedChecks: slot.checks,
-          plannedOperations: slot.operations,
+          plannedChecks: plannedExecution.checks,
+          plannedAuditScopes: plannedExecution.auditScopes,
+          plannedOperations: plannedExecution.operations,
         },
       },
     ],
   };
 }
+function auditScopeGaps(
+  context: PlannedExecutionContext,
+  execution: ExecutionContext["execution"] | undefined,
+  lookups: PlannedVerificationLookups,
+  { experienceIds }: AttributionRules,
+  productId: string,
+): PlannedVerification {
+  const { round, plannedExecution } = context;
+  const results = plannedExecution.auditScopes.flatMap((scope) => {
+    if (execution && isAuditScopeComplete(scope, execution.auditCaptures))
+      return [];
+    const actualByPlan = execution
+      ? lookups.operationsByExecutionPlan.get(execution.id)
+      : undefined;
+    const related = scope.operationIds.flatMap(
+      (id) => actualByPlan?.get(id) ?? [],
+    );
+    const reached = related.some((context) =>
+      ["passed", "failed"].includes(context.operation.outcome),
+    );
+    const outcome: Outcome =
+      scope.applicability === "not-applicable"
+        ? "not-applicable"
+        : reached
+          ? "missing-result"
+          : "not-executed";
+    const refs = {
+      evaluationRoundId: round.id,
+      releaseId: plannedExecution.releaseId,
+      plannedExecutionId: plannedExecution.id,
+    };
+    // These optional target/rule expectations are fixture-only supplements, not PlanChecks.
+    const verifications = scope.syntheticTargetRuleId
+      ? scope.controlIds.map((controlId) => {
+          const subject = axeFindingSubject(productId, {
+            observerKind: "axe",
+            ruleId: scope.syntheticTargetRuleId!,
+            controlId,
+          });
+          return {
+            ...refs,
+            findingSubjectKey: subject ? findingSubjectKey(subject) : undefined,
+            outcome,
+            ref: {
+              id: `${scope.id}/${encodeURIComponent(controlId)}/${execution?.id ?? "missing-execution"}`,
+              auditScopeId: scope.id,
+              plannedExecutionId: plannedExecution.id,
+              executionId: execution?.id ?? null,
+              operationIds: unique(related.map((c) => c.operation.id)),
+              pathIds: unique(related.map((c) => c.path.id)),
+              applicability: scope.applicability,
+              plannedAuditScope: scope,
+              plannedOperations: plannedExecution.operations,
+              reason: execution ? outcome : "missing-execution",
+            },
+          };
+        })
+      : [];
+    return [
+      {
+        verifications,
+        diagnostics: [
+          {
+            code: execution ? outcome : "missing-execution",
+            message: "Planned audit scope has no completed capture",
+            ...refs,
+            experienceIds: experienceIds([
+              ...plannedExecution.operations
+                .filter(
+                  (op) => scope.operationIds.includes(op.id) && op.inScope,
+                )
+                .map((op) => op.subjectId),
+              ...scope.controlIds,
+            ]),
+            record: {
+              plannedAuditScope: scope,
+              auditCaptures:
+                execution?.auditCaptures.filter(
+                  (capture) => capture.scopeId === scope.id,
+                ) ?? [],
+            },
+          },
+        ],
+      },
+    ];
+  });
+  return {
+    verifications: results.flatMap((r) => r.verifications),
+    diagnostics: results.flatMap((r) => r.diagnostics),
+  };
+}
 
-/** Missing obligations remain planned evidence; they never become observations. */
+/** Planned gaps never manufacture an observation or target-level axe pass. */
 export function plannedVerificationGaps(
   { plans, executions }: PlannedExecutionScope,
   observations: readonly ResolvedObservation[],
@@ -226,28 +316,55 @@ export function plannedVerificationGaps(
   attribution: AttributionRules,
   productId: string,
 ) {
-  const byExecution = Map.groupBy(observations, ({ record }) => record.executionId);
+  const byExecution = Map.groupBy(
+    observations,
+    ({ record }) => record.executionId,
+  );
   const actualPlans = executions.flatMap((context) => {
     const byCheck = Map.groupBy(
-      (byExecution.get(context.execution.id) ?? []).map(({ record }) => record),
+      (byExecution.get(context.execution.id) ?? [])
+        .map(({ record }) => record)
+        .filter((record) => record.type === "check-result"),
       (record) => record.checkId,
     );
-    return context.slot.checks.map((check) =>
+    return context.plannedExecution.checks.map((check) =>
       derivePlannedVerification(
-        context, { check, observations: byCheck.get(check.id) ?? [] },
-        lookups, attribution, productId,
+        context,
+        check,
+        byCheck.get(check.id) ?? [],
+        lookups,
+        attribution,
+        productId,
       ),
     );
   });
-  const executedSlots = new Set(executions.map(({ slot }) => slot.id));
+  const executed = new Set(
+    executions.map(({ plannedExecution }) => plannedExecution.id),
+  );
   const missing = plans
-    .filter(({ slot }) => !executedSlots.has(slot.id))
-    .map((plan) =>
-      missingExecutionVerification(plan, attribution, productId),
-    );
-  const planned = [...actualPlans, ...missing];
+    .filter(({ plannedExecution }) => !executed.has(plannedExecution.id))
+    .map((plan) => missingExecutionVerification(plan, attribution, productId));
+  const auditGaps = plans
+    .map((plan) => {
+      const actual = executions.filter(
+        (context) => context.plannedExecution.id === plan.plannedExecution.id,
+      );
+      return actual.length
+        ? actual.map((context) =>
+            auditScopeGaps(
+              plan,
+              context.execution,
+              lookups,
+              attribution,
+              productId,
+            ),
+          )
+        : [auditScopeGaps(plan, undefined, lookups, attribution, productId)];
+    })
+    .flat();
+  const planned = [...actualPlans, ...missing, ...auditGaps];
   return {
-    gaps: planned.flatMap(({ verifications }) => verifications),
-    diagnostics: planned.flatMap(({ diagnostics }) => diagnostics),
+    gaps: planned.flatMap((p) => p.verifications),
+    diagnostics: planned.flatMap((p) => p.diagnostics),
   };
 }

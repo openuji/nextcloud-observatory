@@ -7,8 +7,15 @@ import {
   writeFile,
   access,
   readdir,
+  lstat,
 } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { observationOperationIds } from "./normalize.js";
+import {
+  focusFindingSubject,
+  axeFindingSubject,
+  findingSubjectKey,
+} from "./correlation.js";
 import { canonical, unique } from "./canonical.js";
 import type { ReportDataset, Evidence } from "./types.js";
 
@@ -26,13 +33,17 @@ function safePath(path: string): void {
 /** Validate cross-projection integrity before touching the destination. */
 export function validateDataset(dataset: ReportDataset): void {
   const { manifest, findings, experiences, details } = dataset;
-  if (manifest.schemaVersion !== 1 || !manifest.publicationRevision)
+  if (
+    manifest.schemaVersion !== 2 ||
+    manifest.revisions.correlation !== 2 ||
+    !manifest.publicationRevision
+  )
     throw new Error("Invalid manifest");
   for (const envelope of [findings, experiences, ...Object.values(details)]) {
     if (
       envelope.schemaVersion !== manifest.schemaVersion ||
       envelope.publicationRevision !== manifest.publicationRevision ||
-      envelope.cycleId !== manifest.cycleId
+      envelope.evaluationRoundId !== manifest.evaluationRoundId
     )
       throw new Error("Mixed dataset revisions");
   }
@@ -78,6 +89,27 @@ export function validateDataset(dataset: ReportDataset): void {
     const detail = details[summary.id]!;
     if (canonical(detail.summary) !== canonical(summary))
       throw new Error("List/detail summaries differ");
+    const subject =
+      "checkKind" in detail.findingSubject
+        ? focusFindingSubject(manifest.productId, detail.findingSubject)
+        : axeFindingSubject(manifest.productId, detail.findingSubject);
+    if (
+      !subject ||
+      detail.correlationVersion !== 2 ||
+      canonical(subject) !== canonical(detail.findingSubject) ||
+      detail.findingSubjectKey !== findingSubjectKey(subject)
+    )
+      throw new Error("Invalid finding subject or correlation version");
+    if (
+      "checkKind" in subject
+        ? summary.checkKind !== subject.checkKind ||
+          summary.observerKind !== undefined ||
+          summary.ruleId !== undefined
+        : summary.observerKind !== subject.observerKind ||
+          summary.ruleId !== subject.ruleId ||
+          summary.checkKind !== undefined
+    )
+      throw new Error("Summary identity differs from finding subject");
     const obsIds = detail.observations.map((o) => o.id);
     if (unique(obsIds).length !== obsIds.length)
       throw new Error("Duplicate observation");
@@ -88,12 +120,7 @@ export function validateDataset(dataset: ReportDataset): void {
     for (const obs of detail.observations) {
       if (
         obs.pathIds.some((id) => !pathIds.has(id)) ||
-        [
-          ...obs.operationIds,
-          obs.atOperationId,
-          ...obs.targetOperationIds,
-          ...Object.values(obs.roleOperationIds),
-        ].some((id) => !operationIds.has(id))
+        observationOperationIds(obs).some((id) => !operationIds.has(id))
       )
         throw new Error("Unresolved observation provenance");
     }
@@ -125,7 +152,9 @@ export function validateDataset(dataset: ReportDataset): void {
             throw new Error("Unresolved verification reference");
       }
     const currentFailures = detail.observations.filter(
-      (o) => o.cycleId === manifest.cycleId && o.outcome === "failed",
+      (o) =>
+        o.evaluationRoundId === manifest.evaluationRoundId &&
+        o.outcome === "failed",
     );
     if (summary.failureObservationCount !== currentFailures.length)
       throw new Error("Failure count mismatch");
@@ -166,7 +195,7 @@ export function validateDataset(dataset: ReportDataset): void {
         if (
           !details[id]!.observations.some(
             (o) =>
-              o.cycleId === manifest.cycleId &&
+              o.evaluationRoundId === manifest.evaluationRoundId &&
               o.releaseId === releaseId &&
               o.outcome === "failed" &&
               o.experienceIds.includes(row.experienceId),
@@ -175,6 +204,90 @@ export function validateDataset(dataset: ReportDataset): void {
           throw new Error("Matrix membership mismatch");
     }
   }
+}
+
+/** Recognize an owned v1/v2 output directory for replacement only; never ingest it. */
+async function validatePreviousDestination(destination: string): Promise<void> {
+  const readJSON = async (path: string) =>
+    JSON.parse(await readFile(join(destination, path), "utf8"));
+  const manifest = await readJSON("index.json");
+  const version = manifest.schemaVersion;
+  const roundField = version === 1 ? "cycleId" : "evaluationRoundId";
+  if (
+    ![1, 2].includes(version) ||
+    !/^r-[a-f0-9]{64}$/.test(manifest.publicationRevision ?? "") ||
+    !manifest[roundField] ||
+    manifest.paths?.experiences !== "experiences.json" ||
+    manifest.paths?.findings !== "findings/index.json"
+  )
+    throw new Error("Destination is not a reporting dataset");
+  const experiences = await readJSON("experiences.json");
+  const findings = await readJSON("findings/index.json");
+  if (
+    !Array.isArray(experiences.experiences) ||
+    !Array.isArray(findings.findings)
+  )
+    throw new Error("Destination is not a complete reporting dataset");
+  const expected = new Set([
+    "index.json",
+    "experiences.json",
+    "findings/index.json",
+  ]);
+  const documents = [manifest, experiences, findings];
+  for (const summary of findings.findings) {
+    if (
+      !/^[A-Za-z0-9_-]+$/.test(summary.id) ||
+      summary.detailHref !== `findings/${summary.id}.json` ||
+      expected.has(summary.detailHref)
+    )
+      throw new Error("Invalid previous finding path");
+    expected.add(summary.detailHref);
+    const detail = await readJSON(summary.detailHref);
+    if (canonical(detail.summary) !== canonical(summary))
+      throw new Error("Invalid previous finding summary");
+    documents.push(detail);
+  }
+  for (const document of documents)
+    if (
+      document.schemaVersion !== version ||
+      document.publicationRevision !== manifest.publicationRevision ||
+      document[roundField] !== manifest[roundField]
+    )
+      throw new Error("Mixed previous dataset revisions");
+  const collectEvidence = (value: unknown) => {
+    if (!value || typeof value !== "object") return;
+    if ("availability" in value && value.availability === "available") {
+      if (!("href" in value) || typeof value.href !== "string")
+        throw new Error("Invalid previous evidence reference");
+      const href = value.href;
+      safePath(href);
+      if (!href.startsWith("evidence/"))
+        throw new Error("Invalid previous evidence path");
+      expected.add(href);
+    }
+    for (const child of Object.values(value)) collectEvidence(child);
+  };
+  documents.forEach(collectEvidence);
+  const directories = new Set(["findings"]);
+  for (const file of expected) {
+    const parts = file.split("/");
+    for (let i = 1; i < parts.length; i++)
+      directories.add(parts.slice(0, i).join("/"));
+  }
+  const actual = new Set<string>();
+  const walk = async (relativePath = "") => {
+    for (const entry of await readdir(join(destination, relativePath), {
+      withFileTypes: true,
+    })) {
+      const path = relativePath ? `${relativePath}/${entry.name}` : entry.name;
+      if (entry.isDirectory() && directories.has(path)) await walk(path);
+      else if (entry.isFile() && expected.has(path)) actual.add(path);
+      else throw new Error(`Destination contains unrelated content: ${path}`);
+    }
+  };
+  await walk();
+  if (actual.size !== expected.size)
+    throw new Error("Destination is not a complete reporting dataset");
 }
 
 /** Local, single-writer MVP: stage a complete dataset; replace it with rollback. */
@@ -226,17 +339,10 @@ export async function publish(
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
     if (exists) {
-      if ((await readdir(destination)).length) {
-        const previous = JSON.parse(
-          await readFile(join(destination, "index.json"), "utf8"),
-        ) as ReportDataset["manifest"];
-        if (
-          previous.schemaVersion !== 1 ||
-          previous.paths?.experiences !== "experiences.json" ||
-          previous.paths?.findings !== "findings/index.json"
-        )
-          throw new Error("Destination is not a reporting dataset");
-      }
+      if ((await lstat(destination)).isSymbolicLink())
+        throw new Error("Destination is not a reporting dataset directory");
+      if ((await readdir(destination)).length)
+        await validatePreviousDestination(destination);
       await rename(destination, backup);
       backedUp = true;
     }

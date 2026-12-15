@@ -26,7 +26,7 @@ test("production API rejects the original mock format; compatibility is test-onl
 });
 test("dangling references and conflicting immutable identities are rejected", () => {
   const input = makeCorrelation();
-  input.cycles[0].executions[0].observations[0].operationIds.push(
+  input.evaluationRounds[0].executions[0].observations[0].operationIds.push(
     "mock:absent-operation",
   );
   assert.throws(
@@ -34,8 +34,8 @@ test("dangling references and conflicting immutable identities are rejected", ()
     /Dangling observation operation/,
   );
   const conflict = makeCorrelation();
-  const original = conflict.cycles[0].executions[0].observations[0];
-  conflict.cycles[0].executions[0].observations.push({
+  const original = conflict.evaluationRounds[0].executions[0].observations[0];
+  conflict.evaluationRounds[0].executions[0].observations.push({
     ...original,
     outcome: "passed",
   });
@@ -60,12 +60,13 @@ test("conflicting subjects, aliases and semantic-operation claims are rejected",
     () => report(correlationInputs(aliases)),
     /Cyclic subject alias/,
   );
-  const roles = makeCorrelation();
-  const obs = roles.cycles[0].executions[0].observations[0];
-  obs.roleOperationIds.invoking = obs.roleOperationIds.returning;
+  const topologyConflict = makeCorrelation();
+  const obs =
+    topologyConflict.evaluationRounds[0].executions[0].observations[0];
+  obs.invokingOperationId = obs.returningOperationId;
   assert.throws(
-    () => report(correlationInputs(roles)),
-    /Semantic role conflicts/,
+    () => report(correlationInputs(topologyConflict)),
+    /Conflicting invoking operation/,
   );
 });
 test("explicit membership expands composites without path-wide attribution", () => {
@@ -102,19 +103,22 @@ test("generation is pure, repeated results are identical, and declared row/colum
     ["move-copy", "actions", "browse"],
   );
 });
-test("no prior completed cycle, wrong population, future requested cycle and invalid scope reject explicitly", () => {
+test("no prior completed round, wrong population, future requested round and invalid scope reject explicitly", () => {
   assert.throws(
     () => report(undefined, { asOf: "2026-12-01T00:00:00Z" }),
-    /No completed cycle/,
+    /No completed round/,
   );
   assert.throws(
     () => report(undefined, { population: "pr" }),
-    /No completed cycle/,
+    /No completed round/,
   );
   assert.throws(
     () =>
-      report(undefined, { asOf: "2026-12-10T09:00:00Z", cycleId: "cycle-3" }),
-    /No completed cycle/,
+      report(undefined, {
+        asOf: "2026-12-10T09:00:00Z",
+        evaluationRoundId: "cycle-3",
+      }),
+    /No completed round/,
   );
   assert.throws(
     () =>
@@ -126,55 +130,59 @@ test("no prior completed cycle, wrong population, future requested cycle and inv
           device: "phone",
         },
       }),
-    /No completed cycle/,
+    /No completed round/,
   );
 });
-test("native, PR and unfinished cycles cannot displace the selected desktop release cycle", () => {
+test("native, PR and unfinished evaluationRounds cannot displace the selected desktop release round", () => {
   const input = makeBaseline();
   for (const [id, mutate] of [
     [
-      "native-cycle",
+      "native-round",
       (c) => {
         c.scope.touchpoint = "native";
       },
     ],
     [
-      "pr-cycle",
+      "pr-round",
       (c) => {
         c.population = "pr";
       },
     ],
     [
-      "unfinished-cycle",
+      "unfinished-round",
       (c) => {
         delete c.finishedAt;
       },
     ],
   ]) {
     const c = {
-      ...structuredClone(input.cycles.at(-1)),
+      ...structuredClone(input.evaluationRounds.at(-1)),
       id,
-      slots: [],
+      plannedExecutions: [],
       executions: [],
     };
     mutate(c);
-    input.cycles.push(c);
+    input.evaluationRounds.push(c);
   }
-  assert.equal(report(baselineInputs(input)).manifest.cycleId, "cycle-3");
+  assert.equal(
+    report(baselineInputs(input)).manifest.evaluationRoundId,
+    "cycle-3",
+  );
 });
 
 test("in-scope native segments cannot silently enter a desktop web report", () => {
   const input = makeCorrelation();
-  input.cycles[0].executions[0].segments[0].touchpoint = "native";
+  input.evaluationRounds[0].executions[0].segments[0].touchpoint = "native";
   assert.throws(
     () => report(correlationInputs(input)),
-    /conflicts with cycle touchpoint/,
+    /conflicts with round touchpoint/,
   );
 });
 test("a second product uses the same generation functions and its own catalogue", () => {
   const inputs = correlationInputs();
   inputs.evaluations.productId = "another-product";
-  for (const c of inputs.evaluations.cycles) c.productId = "another-product";
+  for (const c of inputs.evaluations.evaluationRounds)
+    c.productId = "another-product";
   const dataset = report(inputs, { productId: "another-product" });
   assert.equal(dataset.manifest.productId, "another-product");
   assert.equal(onlyDetail(dataset).summary.failureObservationCount, 6);

@@ -14,7 +14,7 @@ async function main() {
       snapshots: { type: "string" },
       product: { type: "string", default: "nextcloud" },
       population: { type: "string", default: "release" },
-      cycle: { type: "string" },
+      "evaluation-round": { type: "string" },
       "as-of": { type: "string" },
       "issue-as-of": { type: "string" },
       platform: { type: "string", default: "desktop" },
@@ -27,7 +27,7 @@ async function main() {
   });
   if (values.help) {
     console.log(
-      "stats --input evaluations.json --experiences experiences.yaml --issues issues.yaml --snapshots snapshots.json --as-of ISO_TIMESTAMP [--cycle ID] [--issue-as-of ISO_TIMESTAMP] [--product ID] [--population release|pr] [--platform desktop --touchpoint web --browser chromium --device desktop] [--out DIR]",
+      "stats --input evaluations.json --experiences experiences.yaml --issues issues.yaml --snapshots snapshots.json --as-of ISO_TIMESTAMP [--evaluation-round ID] [--issue-as-of ISO_TIMESTAMP] [--product ID] [--population release|pr] [--platform desktop --touchpoint web --browser chromium --device desktop] [--out DIR]",
     );
     return;
   }
@@ -50,7 +50,7 @@ async function main() {
     {
       productId: values.product!,
       population: values.population as "release" | "pr",
-      cycleId: values.cycle,
+      evaluationRoundId: values["evaluation-round"],
       asOf: values["as-of"]!,
       issueAsOf: values["issue-as-of"],
       scope: {
@@ -63,7 +63,7 @@ async function main() {
   );
   await publish(dataset, { outDir: values.out! });
   console.log(
-    `Published ${dataset.findings.findings.length} synthetic=${dataset.manifest.synthetic} findings for ${dataset.manifest.cycleId} to ${values.out} (${dataset.manifest.publicationRevision})`,
+    `Published ${dataset.findings.findings.length} synthetic=${dataset.manifest.synthetic} findings for ${dataset.manifest.evaluationRoundId} to ${values.out} (${dataset.manifest.publicationRevision})`,
   );
 }
 

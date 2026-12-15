@@ -1,35 +1,47 @@
-import type { Check, Cycle } from "./schema.js";
+import type { Check, EvaluationRound } from "./schema.js";
 import type { SelectedEvaluation } from "./selection.js";
 import type { OperationContext, Trace } from "./types.js";
 
-export type PlannedSlot = Readonly<Pick<OperationContext, "cycle" | "slot">>;
-export type ExecutionContext = PlannedSlot &
+export type PlannedExecutionContext = Readonly<
+  Pick<OperationContext, "round" | "plannedExecution">
+>;
+export type ExecutionContext = PlannedExecutionContext &
   Readonly<Pick<OperationContext, "execution">>;
 export interface PlannedExecutionScope {
-  readonly plans: readonly PlannedSlot[];
+  readonly plans: readonly PlannedExecutionContext[];
   readonly executions: readonly ExecutionContext[];
 }
-export interface CurrentCycleFacts {
-  readonly cycleId: string;
-  readonly slots: Readonly<Cycle["slots"]>;
-  readonly executions: Readonly<Cycle["executions"]>;
+export interface CurrentRoundFacts {
+  readonly evaluationRoundId: string;
+  readonly plannedExecutions: Readonly<EvaluationRound["plannedExecutions"]>;
+  readonly executions: Readonly<EvaluationRound["executions"]>;
   readonly operations: readonly OperationContext[];
 }
 
 /** Index only the selected history; consumers receive the relations they use. */
 export function buildExecutionView(
-  selection: Pick<SelectedEvaluation, "cycles" | "current">,
+  selection: Pick<SelectedEvaluation, "evaluationRounds" | "current">,
 ) {
-  const plans: PlannedSlot[] = selection.cycles.flatMap((cycle) =>
-    cycle.slots.map((slot) => ({ cycle, slot })),
+  const plans: PlannedExecutionContext[] = selection.evaluationRounds.flatMap(
+    (round) =>
+      round.plannedExecutions.map((plannedExecution) => ({
+        round,
+        plannedExecution,
+      })),
   );
-  const slots = new Map(plans.map(({ slot }) => [slot.id, slot]));
-  const executions: ExecutionContext[] = selection.cycles.flatMap((cycle) =>
-    cycle.executions.map((execution) => ({
-      cycle,
-      execution,
-      slot: slots.get(execution.slotId)!,
-    })),
+  const plannedExecutions = new Map(
+    plans.map(({ plannedExecution }) => [
+      plannedExecution.id,
+      plannedExecution,
+    ]),
+  );
+  const executions: ExecutionContext[] = selection.evaluationRounds.flatMap(
+    (round) =>
+      round.executions.map((execution) => ({
+        round,
+        execution,
+        plannedExecution: plannedExecutions.get(execution.plannedExecutionId)!,
+      })),
   );
   const paths = new Map<string, Trace>();
   const contexts: OperationContext[] = [];
@@ -54,12 +66,13 @@ export function buildExecutionView(
     contexts.map((context) => [context.operation.id, context]),
   );
   const checks: ReadonlyMap<string, Check> = new Map(
-    plans.flatMap(({ slot }) =>
-      slot.checks.map((check) => [check.id, check] as const),
+    plans.flatMap(({ plannedExecution }) =>
+      plannedExecution.checks.map((check) => [check.id, check] as const),
     ),
   );
   const operationsByExecutionPlan: ReadonlyMap<
-    string, ReadonlyMap<string, readonly OperationContext[]>
+    string,
+    ReadonlyMap<string, readonly OperationContext[]>
   > = new Map(
     [...Map.groupBy(contexts, (context) => context.execution.id)].map(
       ([id, actual]) => [
@@ -71,12 +84,12 @@ export function buildExecutionView(
       ],
     ),
   );
-  const current: CurrentCycleFacts = {
-    cycleId: selection.current.id,
-    slots: selection.current.slots,
+  const current: CurrentRoundFacts = {
+    evaluationRoundId: selection.current.id,
+    plannedExecutions: selection.current.plannedExecutions,
     executions: selection.current.executions,
     operations: contexts.filter(
-      (context) => context.cycle.id === selection.current.id,
+      (context) => context.round.id === selection.current.id,
     ),
   };
   return {

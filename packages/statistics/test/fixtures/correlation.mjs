@@ -1,6 +1,6 @@
 import {
   addExecution,
-  cycle,
+  round,
   emptyInput,
   releases,
   subjectId,
@@ -47,8 +47,8 @@ export function makeCorrelation({ subsequent = false } = {}) {
     },
   ];
   for (const n of subsequent ? [1, 2] : [1]) {
-    const c = cycle(`correlation-${n}`, n === 1 ? "2026-12-13" : "2026-12-14");
-    input.cycles.push(c);
+    const c = round(`correlation-${n}`, n === 1 ? "2026-12-13" : "2026-12-14");
+    input.evaluationRounds.push(c);
     for (const path of matrix)
       for (const [index, release] of releases.entries()) {
         addExecution(input, c, {
@@ -69,10 +69,10 @@ export function makeCorrelation({ subsequent = false } = {}) {
           ],
           checks: [
             {
-              method: "focus/restore@1",
+              checkKind: "urn:openuji:check:focus-restore",
               path: path.path,
               invoking: "open-settings",
-              at: "close-settings",
+              returning: "close-settings",
               outcome:
                 n === 2 && index === 0 && path.path === "document-settings"
                   ? "passed"

@@ -1,12 +1,19 @@
 import { canonical, byId } from "./canonical.js";
 import { selectionSchema } from "./schema.js";
-import type { Cycle, EvaluationInput, ReportSelection } from "./schema.js";
+import type {
+  EvaluationRound,
+  EvaluationInput,
+  ReportSelection,
+} from "./schema.js";
 
-const timeOrder = (a: Cycle, b: Cycle) =>
+const timeOrder = (a: EvaluationRound, b: EvaluationRound) =>
   Date.parse(a.finishedAt!) - Date.parse(b.finishedAt!) || byId(a, b);
 
 export function selectEvaluation(
-  evaluation: Pick<EvaluationInput, "productId" | "cycles" | "releases">,
+  evaluation: Pick<
+    EvaluationInput,
+    "productId" | "evaluationRounds" | "releases"
+  >,
   requested: Readonly<ReportSelection>,
 ) {
   const selection = selectionSchema.parse(requested);
@@ -15,28 +22,31 @@ export function selectEvaluation(
     throw new Error("Issue as-of cannot be later than report as-of");
   if (selection.productId !== evaluation.productId)
     throw new Error("Selected product does not match input");
-  const availableCycles = evaluation.cycles
+  const availableRounds = evaluation.evaluationRounds
     .filter(
-      (cycle) =>
-        cycle.productId === selection.productId &&
-        cycle.population === selection.population &&
-        canonical(cycle.scope) === canonical(selection.scope) &&
-        cycle.finishedAt &&
-        Date.parse(cycle.finishedAt) <= Date.parse(selection.asOf),
+      (round) =>
+        round.productId === selection.productId &&
+        round.population === selection.population &&
+        canonical(round.scope) === canonical(selection.scope) &&
+        round.finishedAt &&
+        Date.parse(round.finishedAt) <= Date.parse(selection.asOf),
     )
     .sort(timeOrder);
-  const current = selection.cycleId
-    ? availableCycles.find((cycle) => cycle.id === selection.cycleId)
-    : availableCycles.at(-1);
+  const current = selection.evaluationRoundId
+    ? availableRounds.find((round) => round.id === selection.evaluationRoundId)
+    : availableRounds.at(-1);
   if (!current)
     throw new Error(
-      "No completed cycle in the selected scope at or before as-of",
+      "No completed round in the selected scope at or before as-of",
     );
   return {
     ...selection,
     issueAsOf,
     current,
-    cycles: availableCycles.slice(0, availableCycles.indexOf(current) + 1),
+    evaluationRounds: availableRounds.slice(
+      0,
+      availableRounds.indexOf(current) + 1,
+    ),
     releaseIds: evaluation.releases.map((release) => release.id),
   };
 }

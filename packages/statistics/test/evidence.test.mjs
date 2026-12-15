@@ -14,7 +14,8 @@ import {
 
 test("unknown relevant actual modality retains an uncorrelated failure and marks cells partial", () => {
   const input = makeCorrelation();
-  const op = input.cycles[0].executions[0].segments[0].paths[0].operations[0];
+  const op =
+    input.evaluationRounds[0].executions[0].segments[0].paths[0].operations[0];
   delete op.modalityId;
   delete op.attempts[0].modalityId;
   const dataset = report(correlationInputs(input));
@@ -24,7 +25,7 @@ test("unknown relevant actual modality retains an uncorrelated failure and marks
   );
   assert.equal(
     diagnostic.observationId,
-    input.cycles[0].executions[0].observations[0].id,
+    input.evaluationRounds[0].executions[0].observations[0].id,
   );
   assert.equal(diagnostic.record.observation.outcome, "failed");
   assert.ok(diagnostic.record.paths.length);
@@ -37,10 +38,13 @@ test("unknown relevant actual modality retains an uncorrelated failure and marks
 });
 test("unknown semantic identity is retained rather than merged into another finding", () => {
   const input = makeCorrelation();
-  const execution = input.cycles[0].executions[0];
-  execution.observations[0].roles = {};
-  input.cycles[0].slots.find((s) => s.id === execution.slotId).checks[0].roles =
-    {};
+  const execution = input.evaluationRounds[0].executions[0];
+  const check = input.evaluationRounds[0].plannedExecutions.find(
+    (s) => s.id === execution.plannedExecutionId,
+  ).checks[0];
+  delete check.invokingTransitionId;
+  delete check.source.references.targetEdge;
+  delete execution.observations[0].invokingTransitionId;
   const dataset = report(correlationInputs(input));
   assert.equal(onlyDetail(dataset).summary.failureObservationCount, 5);
   assert.ok(
@@ -76,15 +80,17 @@ test("unverifiable and invalid outcomes create neither findings nor clean zeroes
 });
 test("known not-applicable checks and missing reached checks remain distinct verification states", () => {
   const input = makeBaseline();
-  const execution = input.cycles
+  const execution = input.evaluationRounds
     .at(-1)
     .executions.find(
       (e) =>
         e.testId === "B" &&
         e.releaseId === "34.0.7" &&
-        e.observations.some((o) => o.methodId === "focus/restore@1"),
+        e.observations.some((o) => o.type === "check-result"),
     );
-  const slot = input.cycles.at(-1).slots.find((s) => s.id === execution.slotId);
+  const plannedExecution = input.evaluationRounds
+    .at(-1)
+    .plannedExecutions.find((s) => s.id === execution.plannedExecutionId);
   execution.observations = [];
   let dataset = report(baselineInputs(input));
   assert.equal(
@@ -92,7 +98,7 @@ test("known not-applicable checks and missing reached checks remain distinct ver
       .length,
     1,
   );
-  slot.checks[0].applicability = "not-applicable";
+  plannedExecution.checks[0].applicability = "not-applicable";
   dataset = report(baselineInputs(input));
   assert.equal(
     verification(dataset.details.F3, "cycle-3", "34.0.7")["not-applicable"]
@@ -107,8 +113,8 @@ test("known not-applicable checks and missing reached checks remain distinct ver
 });
 test("unknown applicability and missing expected operations prevent evaluated cells", () => {
   const input = makeBaseline();
-  const c = input.cycles.at(-1);
-  c.slots[0].checks[0].applicability = "unknown";
+  const c = input.evaluationRounds.at(-1);
+  c.plannedExecutions[0].auditScopes[0].applicability = "unknown";
   let dataset = report(baselineInputs(input));
   assert.equal(
     dataset.experiences.experiences[0].releases["33.0.12"].availability,
@@ -125,9 +131,9 @@ test("unknown applicability and missing expected operations prevent evaluated ce
     "partial",
   );
 });
-test("failed primary attempt followed by fallback pass retains both verification observations", () => {
+test("failed primary attempt, fallback continuation and independently verified retry preserve all evidence", () => {
   const input = makeCorrelation();
-  const execution = input.cycles[0].executions[0];
+  const execution = input.evaluationRounds[0].executions[0];
   const op = execution.segments[0].paths[0].operations[0];
   const primary = op.attempts[0];
   primary.outcome = "failed";
@@ -140,13 +146,15 @@ test("failed primary attempt followed by fallback pass retains both verification
   };
   op.attempts.push(fallback);
   const failed = execution.observations[0];
-  failed.roleAttemptIds = { invoking: primary.id };
-  execution.observations.push({
-    ...structuredClone(failed),
-    id: `${failed.id}/fallback-verification`,
-    outcome: "passed",
-    roleAttemptIds: { invoking: fallback.id },
-  });
+  // This is an independently verified post-return failure after fallback continuation.
+  // The failed input attempt alone does not supply the focus verdict.
+  op.outcome = "failed";
+  failed.invokingAttemptId = fallback.id;
+  const retry = JSON.parse(
+    JSON.stringify(execution).replaceAll(execution.id, `${execution.id}/retry`),
+  );
+  retry.observations[0].outcome = "passed";
+  input.evaluationRounds[0].executions.push(retry);
   const detail = onlyDetail(report(correlationInputs(input)));
   assert.equal(detail.summary.failureObservationCount, 6);
   assert.equal(
@@ -162,23 +170,24 @@ test("failed primary attempt followed by fallback pass retains both verification
   );
   assert.ok(
     detail.observations.some(
-      (o) =>
-        o.roleAttemptIds?.invoking === primary.id && o.outcome === "failed",
+      (o) => o.invokingAttemptId === fallback.id && o.outcome === "failed",
     ),
   );
 });
 test("setup failures are excluded even when the subject is used by in-scope evaluations", () => {
   const input = makeCorrelation();
-  const execution = input.cycles[0].executions[0];
-  const slot = input.cycles[0].slots.find((s) => s.id === execution.slotId);
-  for (const op of slot.operations) op.inScope = false;
+  const execution = input.evaluationRounds[0].executions[0];
+  const plannedExecution = input.evaluationRounds[0].plannedExecutions.find(
+    (s) => s.id === execution.plannedExecutionId,
+  );
+  for (const op of plannedExecution.operations) op.inScope = false;
   for (const op of execution.segments[0].paths[0].operations)
     op.inScope = false;
   const detail = onlyDetail(report(correlationInputs(input)));
   assert.equal(detail.summary.failureObservationCount, 5);
   assert.ok(!detail.observations.some((o) => o.executionId === execution.id));
 });
-test("focus attribution uses invocation and return roles rather than another visited checkpoint", () => {
+test("focus attribution uses invoking and returning operations rather than another visited checkpoint", () => {
   const inputs = correlationInputs();
   const input = inputs.evaluations;
   const id = "urn:nextcloud:mock:unrelated-checkpoint";
@@ -194,22 +203,25 @@ test("focus attribution uses invocation and return roles rather than another vis
     label: "Unrelated experience",
     subjects: [id],
   });
-  const execution = input.cycles[0].executions[0];
+  const execution = input.evaluationRounds[0].executions[0];
   const path = execution.segments[0].paths[0];
-  const slot = input.cycles[0].slots.find((s) => s.id === execution.slotId);
+  const plannedExecution = input.evaluationRounds[0].plannedExecutions.find(
+    (s) => s.id === execution.plannedExecutionId,
+  );
   const op = {
     ...structuredClone(path.operations[1]),
     id: `${path.id}/unrelated`,
-    planId: `${slot.id}/unrelated`,
+    planId: `${plannedExecution.id}/unrelated`,
     subjectId: id,
   };
   op.attempts[0].id = `${op.id}/attempt/primary`;
   path.operations.push(op);
-  slot.operations.push({
+  plannedExecution.operations.push({
     id: op.planId,
     subjectId: id,
     journeyId: execution.testId,
     inScope: true,
+    kind: "transition",
   });
   execution.observations[0].operationIds.push(op.id);
   const dataset = report(inputs);
@@ -225,12 +237,12 @@ test("focus attribution uses invocation and return roles rather than another vis
 });
 test("contradictory passing and failing evidence remains visible without a release verdict", () => {
   const input = makeCorrelation();
-  const execution = input.cycles[0].executions[0];
-  execution.observations.push({
-    ...structuredClone(execution.observations[0]),
-    id: `${execution.observations[0].id}/contradictory`,
-    outcome: "passed",
-  });
+  const execution = input.evaluationRounds[0].executions[0];
+  const retry = JSON.parse(
+    JSON.stringify(execution).replaceAll(execution.id, `${execution.id}/retry`),
+  );
+  retry.observations[0].outcome = "passed";
+  input.evaluationRounds[0].executions.push(retry);
   const dataset = report(correlationInputs(input));
   assert.equal(onlyDetail(dataset).summary.failureObservationCount, 6);
   assert.deepEqual(
@@ -245,26 +257,15 @@ test("contradictory passing and failing evidence remains visible without a relea
     ],
   );
   assert.ok(
-    dataset.manifest.diagnostics.some(
-      (d) => d.code === "contradictory-results",
-    ),
+    !dataset.manifest.diagnostics.some((d) => d.code === "invalid-result"),
   );
 });
 test("scan completion without target evaluation is not passing evidence for a historical finding", () => {
   const input = makeBaseline();
-  for (const execution of input.cycles.at(-1).executions)
-    for (const obs of execution.observations.filter(
-      (o) => o.methodId === "axe/label@1",
-    )) {
-      const check = input.cycles
-        .at(-1)
-        .slots.find((s) => s.id === execution.slotId)
-        .checks.find((c) => c.id === obs.checkId);
-      obs.outcome = "passed";
-      obs.roles = {};
-      check.roles = {};
-      check.scope = "scan";
-    }
+  for (const execution of input.evaluationRounds.at(-1).executions)
+    execution.observations = execution.observations.filter(
+      (o) => !(o.type === "axe-node" && o.ruleId === "label"),
+    );
   const dataset = report(baselineInputs(input));
   assert.equal(dataset.details.F1.summary.failureObservationCount, 0);
   assert.deepEqual(dataset.details.F1.summary.affectedReleases, []);
@@ -274,27 +275,20 @@ test("scan completion without target evaluation is not passing evidence for a hi
     ),
   );
   assert.equal(
-    dataset.details.F1.summary.lastEvaluatedCycleFinishedAt,
+    dataset.details.F1.summary.lastEvaluatedRoundFinishedAt,
     "2026-12-10T09:00:00Z",
   );
 });
 test("runtime axe nodes need no fictional planned node check and duplicate interpreter views count once", () => {
   const input = makeBaseline();
-  const execution = input.cycles.at(-1).executions[0];
-  const scan = execution.observations[0];
-  const check = input.cycles.at(-1).slots.find((s) => s.id === execution.slotId)
-    .checks[0];
-  const node = {
-    ...structuredClone(scan),
-    id: `${scan.id}/node/1`,
-    scanId: scan.checkId,
-  };
-  delete node.checkId;
-  scan.roles = {};
-  scan.outcome = "passed";
-  check.roles = {};
-  check.scope = "scan";
-  execution.observations.push(node, structuredClone(node));
+  const execution = input.evaluationRounds.at(-1).executions[0];
+  const node = execution.observations[0];
+  const plan = input.evaluationRounds
+    .at(-1)
+    .plannedExecutions.find((p) => p.id === execution.plannedExecutionId);
+  assert.deepEqual(plan.checks, []);
+  assert.equal(plan.auditScopes.length, 1);
+  execution.observations.push(structuredClone(node));
   const dataset = report(baselineInputs(input));
   assert.equal(dataset.details.F1.summary.failureObservationCount, 6);
   assert.equal(
@@ -304,7 +298,7 @@ test("runtime axe nodes need no fictional planned node check and duplicate inter
 });
 test("execution failure does not discard an earlier valid product failure", () => {
   const input = makeCorrelation();
-  input.cycles[0].executions[0].outcome = "failed";
+  input.evaluationRounds[0].executions[0].outcome = "failed";
   assert.equal(
     onlyDetail(report(correlationInputs(input))).summary
       .failureObservationCount,
@@ -314,12 +308,12 @@ test("execution failure does not discard an earlier valid product failure", () =
 
 test("retry passes retain earlier failures and do not inflate configured journey counts", () => {
   const input = makeCorrelation();
-  const original = input.cycles[0].executions[0];
+  const original = input.evaluationRounds[0].executions[0];
   const retry = JSON.parse(
     JSON.stringify(original).replaceAll(original.id, `${original.id}/retry`),
   );
   for (const obs of retry.observations) obs.outcome = "passed";
-  input.cycles[0].executions.push(retry);
+  input.evaluationRounds[0].executions.push(retry);
   const dataset = report(correlationInputs(input));
   assert.equal(onlyDetail(dataset).summary.failureObservationCount, 6);
   assert.equal(
@@ -332,8 +326,9 @@ test("retry passes retain earlier failures and do not inflate configured journey
 
 test("not-applicable scope never becomes an evaluated clean zero", () => {
   const input = makeCorrelation();
-  for (const slot of input.cycles[0].slots)
-    for (const check of slot.checks) check.applicability = "not-applicable";
+  for (const plannedExecution of input.evaluationRounds[0].plannedExecutions)
+    for (const check of plannedExecution.checks)
+      check.applicability = "not-applicable";
   for (const obs of observations(input)) obs.outcome = "not-applicable";
   const dataset = report(correlationInputs(input));
   assert.equal(dataset.findings.findings.length, 0);
@@ -349,13 +344,21 @@ test("not-applicable scope never becomes an evaluated clean zero", () => {
   );
 });
 
-test("unknown role attribution marks the possible affected cells partial without inventing membership", () => {
+test("unknown occurrence attribution marks the possible affected cells partial without inventing membership", () => {
   const input = makeCorrelation();
-  const execution = input.cycles[0].executions[0];
-  execution.observations[0].roleOperationIds = {};
-  input.cycles[0].slots.find(
-    (s) => s.id === execution.slotId,
-  ).checks[0].roleOperationIds = {};
+  const execution = input.evaluationRounds[0].executions[0];
+  const check = input.evaluationRounds[0].plannedExecutions.find(
+    (p) => p.id === execution.plannedExecutionId,
+  ).checks[0];
+  delete check.targetOperationId;
+  delete check.returningOperationId;
+  delete check.source.target;
+  for (const field of [
+    "targetOperationId",
+    "invokingOperationId",
+    "returningOperationId",
+  ])
+    delete execution.observations[0][field];
   const dataset = report(correlationInputs(input));
   assert.equal(onlyDetail(dataset).summary.failureObservationCount, 5);
   assert.ok(
@@ -373,7 +376,9 @@ test("unknown role attribution marks the possible affected cells partial without
 test("a result recorded at an unreached checkpoint is diagnosed instead of counted", () => {
   const input = makeCorrelation();
   const checkpoint =
-    input.cycles[0].executions[0].segments[0].paths[0].operations[1];
+    input.evaluationRounds[0].executions[0].segments[0].paths[0].operations.find(
+      (op) => op.kind === "state",
+    );
   checkpoint.outcome = "not-executed";
   checkpoint.attempts = [];
   delete checkpoint.modalityId;
@@ -418,15 +423,17 @@ test("axe attribution accepts semantic control membership and excludes an unrela
       subjects: ["urn:nextcloud:mock:b2"],
     },
   );
-  const execution = inputs.evaluations.cycles.at(-1).executions[0];
+  const execution = inputs.evaluations.evaluationRounds.at(-1).executions[0];
   const path = execution.segments.find((s) => s.journeyId === "A").paths[0];
   const checkpoint = path.operations[1];
-  execution.observations[0].atOperationId = checkpoint.id;
+  execution.observations[0].checkpointOperationId = checkpoint.id;
   execution.observations[0].operationIds.push(checkpoint.id);
-  inputs.evaluations.cycles
+  execution.auditCaptures[0].operationId = checkpoint.id;
+  inputs.evaluations.evaluationRounds
     .at(-1)
-    .slots.find((s) => s.id === execution.slotId).checks[0].atOperationId =
-    checkpoint.planId;
+    .plannedExecutions.find(
+      (plan) => plan.id === execution.plannedExecutionId,
+    ).auditScopes[0].operationIds = [checkpoint.planId];
   const dataset = report(inputs);
   const control = dataset.experiences.experiences.find(
     (e) => e.experienceId === "selection",

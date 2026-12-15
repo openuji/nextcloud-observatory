@@ -1,4 +1,5 @@
-import test from "node:test";
+import test, { mock } from "node:test";
+import { createRequire, syncBuiltinESMExports } from "node:module";
 import assert from "node:assert/strict";
 import {
   mkdtemp,
@@ -149,6 +150,12 @@ test("CLI generates data from local inputs and reports invalid invocations witho
       { cwd },
     );
     assert.match(help.stdout, /--as-of/);
+    assert.match(help.stdout, /--evaluation-round/);
+    assert.doesNotMatch(help.stdout, /--cycle/);
+    await assert.rejects(
+      execute(process.execPath, [...args, "--cycle", "cycle-3"], { cwd }),
+      (error) => error.stderr.includes("Unknown option"),
+    );
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -189,6 +196,90 @@ test("publication refuses to replace an unrelated nonempty directory", async () 
       "Keep this file.",
     );
   } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("one-time replacement accepts frozen generated v1 output and then v2 output", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "statistics-v1-migration-"));
+  const outDir = join(dir, "report");
+  const previous = JSON.parse(
+    await readFile(
+      new URL("./fixtures/published-v1.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  try {
+    await mkdir(join(outDir, "findings"), { recursive: true });
+    for (const [path, content] of Object.entries(previous.files))
+      await writeFile(join(outDir, path), canonical(content) + "\n");
+    const dataset = report();
+    await publish(dataset, { outDir });
+    assert.deepEqual(
+      JSON.parse(await readFile(join(outDir, "index.json"), "utf8")),
+      dataset.manifest,
+    );
+    await publish(dataset, { outDir });
+    assert.deepEqual(await readdir(dir), ["report"]);
+    assert.equal(
+      JSON.parse(await readFile(join(outDir, "findings/F3.json"), "utf8"))
+        .correlationVersion,
+      2,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("replacement refuses extra files, extra directories and incomplete old generated output", async () => {
+  for (const extra of ["file", "directory", "missing-file"]) {
+    const dir = await mkdtemp(join(tmpdir(), "statistics-owned-destination-"));
+    const outDir = join(dir, "report");
+    try {
+      await publish(report(correlationInputs()), { outDir });
+      const before = await readFile(join(outDir, "index.json"), "utf8");
+      if (extra === "file")
+        await writeFile(join(outDir, "keep.txt"), "Unrelated file");
+      else if (extra === "directory") await mkdir(join(outDir, "unrelated"));
+      else await rm(join(outDir, "experiences.json"));
+      await assert.rejects(publish(report(), { outDir }));
+      assert.equal(await readFile(join(outDir, "index.json"), "utf8"), before);
+      if (extra === "file")
+        assert.equal(
+          await readFile(join(outDir, "keep.txt"), "utf8"),
+          "Unrelated file",
+        );
+      assert.deepEqual(await readdir(dir), ["report"]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test("failed promotion rolls back the previous directory and cleans staging", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "statistics-rollback-"));
+  const outDir = join(dir, "report");
+  const fs = createRequire(import.meta.url)("node:fs/promises");
+  const originalRename = fs.rename;
+  let replacement;
+  try {
+    await publish(report(correlationInputs()), { outDir });
+    const before = await readFile(join(outDir, "index.json"), "utf8");
+    replacement = mock.method(fs, "rename", async (from, to) => {
+      if (from.endsWith("/dataset"))
+        throw new Error("Synthetic promotion failure");
+      return originalRename(from, to);
+    });
+    syncBuiltinESMExports();
+    await assert.rejects(
+      publish(report(), { outDir }),
+      /Synthetic promotion failure/,
+    );
+    assert.equal(await readFile(join(outDir, "index.json"), "utf8"), before);
+    assert.deepEqual(await readdir(dir), ["report"]);
+  } finally {
+    replacement?.mock.restore();
+    syncBuiltinESMExports();
     await rm(dir, { recursive: true, force: true });
   }
 });

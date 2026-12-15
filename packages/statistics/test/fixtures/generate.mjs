@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { addExecution, cycle, emptyInput, releases } from "./builders.mjs";
+import { addExecution, round, emptyInput, releases } from "./builders.mjs";
 
 const labels = {
   b: [
@@ -51,18 +51,18 @@ baselineSubjects.push(
 export const baselineAliases = [
   {
     id: "F1",
-    candidateKey:
-      '{"context":{},"kind":"axe","productId":"nextcloud","requirement":"accessible-name","roles":{"control":"urn:nextcloud:mock:selection-control"},"ruleId":"label","version":1}',
+    findingSubjectKey:
+      '{"controlId":"urn:nextcloud:mock:selection-control","observerKind":"axe","productId":"nextcloud","ruleId":"label","version":2}',
   },
   {
     id: "F2",
-    candidateKey:
-      '{"context":{},"kind":"axe","productId":"nextcloud","requirement":"accessible-name","roles":{"control":"urn:nextcloud:mock:file-action-control"},"ruleId":"button-name","version":1}',
+    findingSubjectKey:
+      '{"controlId":"urn:nextcloud:mock:file-action-control","observerKind":"axe","productId":"nextcloud","ruleId":"button-name","version":2}',
   },
   {
     id: "F3",
-    candidateKey:
-      '{"context":{},"kind":"focus-restoration","modalities":{"invoking":"keyboard","returning":"keyboard"},"productId":"nextcloud","requirement":"focus-returns-to-opener","roles":{"invoking":"urn:nextcloud:mock:m1","returning":"urn:nextcloud:mock:m4"},"version":1}',
+    findingSubjectKey:
+      '{"checkKind":"urn:openuji:check:focus-restore","invokingModalityId":"keyboard","invokingTransitionId":"urn:nextcloud:mock:m1","productId":"nextcloud","returningModalityId":"keyboard","returningTransitionId":"urn:nextcloud:mock:m4","version":2}',
   },
 ];
 
@@ -74,8 +74,8 @@ export function makeBaseline() {
     "2026-12-10",
     "2026-12-14",
   ].entries()) {
-    const evaluationCycle = cycle(`cycle-${i + 1}`, date);
-    input.cycles.push(evaluationCycle);
+    const evaluationRound = round(`cycle-${i + 1}`, date);
+    input.evaluationRounds.push(evaluationRound);
     for (const release of releases)
       for (const journey of i === 0 ? ["A"] : ["A", "B"])
         for (const mode of ["default", "keyboard"]) {
@@ -98,9 +98,10 @@ export function makeBaseline() {
               subjects: ["a7", "a8", "m2", "m3", "m5", "m6"],
             });
           const checks = [];
+          const audits = [];
           if (journey === "A")
-            checks.push({
-              method: "axe/label@1",
+            audits.push({
+              ruleId: "label",
               path: main,
               at: "b4",
               control: "selection-control",
@@ -110,8 +111,8 @@ export function makeBaseline() {
             (journey === "A" && mode === "keyboard") ||
             (journey === "B" && mode === "default")
           )
-            checks.push({
-              method: "axe/button-name@1",
+            audits.push({
+              ruleId: "button-name",
               path: main,
               at: journey === "A" ? "a1" : "m1",
               control: "file-action-control",
@@ -119,9 +120,9 @@ export function makeBaseline() {
             });
           if (journey === "B" && mode === "keyboard")
             checks.push({
-              method: "focus/restore@1",
+              checkKind: "urn:openuji:check:focus-restore",
               path: main,
-              at: "m4",
+              returning: "m4",
               invoking: "m1",
               outcome:
                 release === "35.0.4" || (release === "34.0.7" && i === 2)
@@ -129,13 +130,14 @@ export function makeBaseline() {
                   : "failed",
             });
           // These actual modalities are declared synthetic facts, not inferred by an adapter.
-          addExecution(input, evaluationCycle, {
+          addExecution(input, evaluationRound, {
             release,
             journey,
             mode,
             actualModality: mode === "default" ? "mouse" : "keyboard",
             paths,
             checks,
+            audits,
           });
         }
   }

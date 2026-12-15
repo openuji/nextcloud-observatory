@@ -1,8 +1,14 @@
-import { normalizeEvaluation, resolveExperienceMembership } from "./normalize.js";
+import {
+  normalizeEvaluation,
+  resolveExperienceMembership,
+} from "./normalize.js";
 import { selectEvaluation } from "./selection.js";
 import { buildExecutionView } from "./execution-view.js";
 import { resolveObservations } from "./observations.js";
-import { actualVerifications, plannedVerificationGaps } from "./verification.js";
+import {
+  actualVerifications,
+  plannedVerificationGaps,
+} from "./verification.js";
 import {
   identifyFindings,
   projectFindingSummaries,
@@ -24,36 +30,43 @@ export function generate(
   inputs: GenerationInputs,
   requested: ReportSelection,
 ): ReportDataset {
-  const { evaluations, methods, subjects, aliasKeys } = normalizeEvaluation(
+  const { evaluations, subjects, aliasKeys } = normalizeEvaluation(
     inputs.evaluations,
   );
   const membership = resolveExperienceMembership(inputs.experiences, subjects);
   const selection = selectEvaluation(evaluations, requested);
   const issues = validateIssueInputs(
-    inputs.issues, inputs.snapshots, evaluations.synthetic,
+    inputs.issues,
+    inputs.snapshots,
+    evaluations.synthetic,
   );
   const facts = buildExecutionView(selection);
   const provenance = { operations: facts.operations, paths: facts.paths };
-  const attribution = { methods, experienceIds: membership.experienceIds };
+  const attribution = { experienceIds: membership.experienceIds };
   const executionPlan = { plans: facts.plans, executions: facts.executions };
 
-  const { observations, diagnostics: observationDiagnostics } = resolveObservations(
-    facts.executions, provenance, attribution, selection,
-  );
+  const { observations, diagnostics: observationDiagnostics } =
+    resolveObservations(facts.executions, provenance, attribution, selection);
   const actualResults = actualVerifications(observations, facts.checks);
   const { gaps, diagnostics: gapDiagnostics } = plannedVerificationGaps(
-    executionPlan, observations,
-    { ...provenance, operationsByExecutionPlan: facts.operationsByExecutionPlan },
-    attribution, selection.productId,
+    executionPlan,
+    observations,
+    {
+      ...provenance,
+      operationsByExecutionPlan: facts.operationsByExecutionPlan,
+    },
+    attribution,
+    selection.productId,
   );
   const diagnostics = [...observationDiagnostics, ...gapDiagnostics];
 
   const findings = identifyFindings(observations, aliasKeys);
   const currentObservations = observations.filter(
-    ({ record }) => record.cycleId === selection.current.id,
+    ({ record }) => record.evaluationRoundId === selection.current.id,
   );
   const memberships = experienceFindingMemberships(
-    currentObservations, findings.identities,
+    currentObservations,
+    findings.identities,
   );
   const axes = {
     catalogue: membership.catalogue.experiences,
@@ -61,22 +74,38 @@ export function generate(
   };
   const availability = experienceAvailability(
     { current: facts.current, observations: currentObservations, diagnostics },
-    axes, attribution,
+    axes,
+    attribution,
   );
   const journeys = experienceJourneys(facts.current, attribution);
-  const matrix = projectExperiences(axes, { findings: memberships, availability, journeys });
+  const matrix = projectExperiences(axes, {
+    findings: memberships,
+    availability,
+    journeys,
+  });
 
   const issueHistory = issuesAsOf(
-    issues.associations, issues.snapshots, selection.issueAsOf,
+    issues.associations,
+    issues.snapshots,
+    selection.issueAsOf,
   );
-  const definitions = { methods, subjects: subjects.subjects };
+  const definitions = { subjects: subjects.subjects };
   const summaries = projectFindingSummaries(
-    findings.groups, selection, issueHistory, definitions,
+    findings.groups,
+    selection,
+    issueHistory,
+    definitions,
   );
   const details = projectFindingDetails(
-    findings.groups, summaries,
-    { verifications: [...actualResults, ...gaps], paths: facts.paths, issues: issueHistory },
-    selection, definitions,
+    findings.groups,
+    summaries,
+    {
+      verifications: [...actualResults, ...gaps],
+      paths: facts.paths,
+      issues: issueHistory,
+    },
+    selection,
+    definitions,
   );
   const dataset = assembleDataset(
     {
@@ -84,9 +113,10 @@ export function generate(
       sourceRevision: evaluations.sourceRevision,
       mappingRevision: membership.catalogue.revision,
       issueRevision: issues.associations.revision,
-      methods: evaluations.methods,
     },
-    selection, { experiences: matrix, summaries, details }, diagnostics,
+    selection,
+    { experiences: matrix, summaries, details },
+    diagnostics,
   );
   return finalizeDataset(dataset, evaluations.evidenceAssets);
 }

@@ -1,69 +1,81 @@
+import type { FindingSubject } from "./correlation.js";
 import type {
   Check,
-  Cycle,
+  PlannedAuditScope,
+  EvaluationRound,
   Execution,
   Observation,
   Operation,
   Path,
   Scope,
   Segment,
-  Slot,
+  PlannedExecution,
   Evidence,
 } from "./schema.js";
 
 export type ActualOutcome =
-  "passed" | "failed" | "unverifiable" | "not-applicable";
+  | "passed"
+  | "failed"
+  | "unverifiable"
+  | "not-applicable";
 export type Outcome = ActualOutcome | "not-executed" | "missing-result";
 export type Availability = "evaluated" | "partial" | "not-evaluated";
 export interface Diagnostic {
   code: string;
   message: string;
-  cycleId?: string;
+  evaluationRoundId?: string;
   releaseId?: string;
-  slotId?: string;
+  plannedExecutionId?: string;
   observationId?: string;
   experienceIds?: string[];
   record?: unknown;
 }
 export interface OperationContext {
-  cycle: Cycle;
-  slot: Slot;
+  round: EvaluationRound;
+  plannedExecution: PlannedExecution;
   execution: Execution;
   segment: Segment;
   path: Path;
   operation: Operation;
 }
-export interface ObservationRecord extends Omit<Observation, "outcome"> {
+type ActualObservation<T> = T extends Observation
+  ? Omit<T, "outcome"> & { outcome: ActualOutcome }
+  : never;
+export type ObservationRecord = ActualObservation<Observation> & {
   outcome: ActualOutcome;
-  cycleId: string;
-  cycleFinishedAt: string;
+  evaluationRoundId: string;
+  evaluationRoundFinishedAt: string;
   releaseId: string;
-  slotId: string;
+  plannedExecutionId: string;
+  inputModeId: string;
   executionId: string;
   journeyIds: string[];
   segmentIds: string[];
   pathIds: string[];
   environment: Execution["environment"];
   experienceIds: string[];
-  actualModalities: Record<string, string>;
+  invokingModalityId?: string;
+  returningModalityId?: string;
   attempts: Operation["attempts"];
   materialisationRefs: string[];
-}
+};
 export interface VerificationRef {
   id: string;
   checkId?: string;
+  auditScopeId?: string;
   observationId?: string;
-  slotId: string;
+  plannedExecutionId: string;
   executionId: string | null;
   pathIds: string[];
   operationIds: string[];
   applicability: "applicable" | "not-applicable" | "unknown";
   plannedCheck?: Check;
-  plannedOperations?: Slot["operations"];
+  plannedAuditScope?: PlannedAuditScope;
+  plannedOperations?: PlannedExecution["operations"];
   reason?: string;
 }
 export interface Verification {
-  cycleId: string;
+  evaluationRoundId: string;
   releaseId: string;
   results: Record<Outcome, VerificationRef[]>;
 }
@@ -72,22 +84,40 @@ export interface IssueSummary {
   status: "open" | "closed" | "unknown";
   observedAt: string | null;
 }
-export interface FindingSummary {
+interface FindingSummaryFields {
   id: string;
   title: string;
-  methodId: string;
   affectedReleases: string[];
   experienceIds: string[];
   journeyIds: string[];
   currentExperienceIds: string[];
   currentJourneyIds: string[];
   failureObservationCount: number;
-  firstFailureCycleFinishedAt: string;
-  lastFailureCycleFinishedAt: string;
-  lastEvaluatedCycleFinishedAt: string;
+  firstFailureRoundFinishedAt: string;
+  lastFailureRoundFinishedAt: string;
+  lastEvaluatedRoundFinishedAt: string;
   issues: IssueSummary[];
   detailHref: string;
 }
+export type FindingSummary = FindingSummaryFields &
+  (
+    | {
+        checkKind: string;
+        checkLabel: string;
+        observerKind?: never;
+        observerLabel?: never;
+        ruleId?: never;
+        ruleLabel?: never;
+      }
+    | {
+        observerKind: "axe";
+        observerLabel: string;
+        ruleId: string;
+        ruleLabel: string;
+        checkKind?: never;
+        checkLabel?: never;
+      }
+  );
 export interface Trace {
   id: string;
   executionId: string;
@@ -100,19 +130,15 @@ export interface Trace {
   operations: Operation[];
 }
 export interface FindingDetail {
-  schemaVersion: 1;
+  schemaVersion: 2;
   publicationRevision: string;
-  cycleId: string;
+  evaluationRoundId: string;
   summary: FindingSummary;
-  semanticSubject: {
-    correlationVersion: 1;
-    candidateKey: string;
-    roles: Record<string, string>;
-    context: Record<string, string>;
-    actualModalities: Record<string, string>;
-    sourceRefs: unknown[];
-  };
-  expectedBehavior: string;
+  correlationVersion: 2;
+  findingSubject: FindingSubject;
+  findingSubjectKey: string;
+  sourceRefs: unknown[];
+  expectedBehavior: string | null;
   observations: ObservationRecord[];
   paths: Trace[];
   reproductionPaths: {
@@ -141,9 +167,9 @@ export interface ExperienceRow {
   releases: Record<string, Cell>;
 }
 export interface Envelope {
-  schemaVersion: 1;
+  schemaVersion: 2;
   publicationRevision: string;
-  cycleId: string;
+  evaluationRoundId: string;
 }
 export interface ReportDataset {
   manifest: Envelope & {
@@ -152,15 +178,14 @@ export interface ReportDataset {
     population: "release" | "pr";
     scope: Scope;
     releaseIds: string[];
-    cycleFinishedAt: string;
+    evaluationRoundFinishedAt: string;
     asOf: string;
     issueAsOf: string;
     revisions: {
       source: string;
       mapping: string;
       issues: string;
-      correlation: 1;
-      methods: { id: string; version: string }[];
+      correlation: 2;
     };
     paths: { experiences: string; findings: string };
     incomplete: boolean;

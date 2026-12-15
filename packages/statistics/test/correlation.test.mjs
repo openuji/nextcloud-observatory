@@ -51,8 +51,8 @@ test("scenario and custom paths share one semantic finding across two experience
   );
   assert.ok(dataset.evidence.length > 0);
   assert.equal(
-    detail.semanticSubject.candidateKey,
-    '{"context":{},"kind":"focus-restoration","modalities":{"invoking":"keyboard","returning":"keyboard"},"productId":"nextcloud","requirement":"focus-returns-to-opener","roles":{"invoking":"urn:nextcloud:mock:open-settings","returning":"urn:nextcloud:mock:close-settings"},"version":1}',
+    detail.findingSubjectKey,
+    '{"checkKind":"urn:openuji:check:focus-restore","invokingModalityId":"keyboard","invokingTransitionId":"urn:nextcloud:mock:open-settings","productId":"nextcloud","returningModalityId":"keyboard","returningTransitionId":"urn:nextcloud:mock:close-settings","version":2}',
   );
 });
 test("subsequent passing evidence changes current memberships without changing identity", () => {
@@ -76,7 +76,7 @@ test("subsequent passing evidence changes current memberships without changing i
   );
   assert.equal(
     detail.observations.filter(
-      (o) => o.cycleId === "correlation-2" && o.outcome === "passed",
+      (o) => o.evaluationRoundId === "correlation-2" && o.outcome === "passed",
     ).length,
     7,
   );
@@ -86,7 +86,7 @@ test("subsequent passing evidence changes current memberships without changing i
 });
 test("new concrete context, resolver and materialisation preserve finding identity", () => {
   const input = makeCorrelation();
-  addExecution(input, input.cycles[0], {
+  addExecution(input, input.evaluationRounds[0], {
     release: "33.0.12",
     journey: "extra",
     mode: "keyboard",
@@ -104,10 +104,10 @@ test("new concrete context, resolver and materialisation preserve finding identi
     ],
     checks: [
       {
-        method: "focus/restore@1",
+        checkKind: "urn:openuji:check:focus-restore",
         path: "new-path",
         invoking: "open-settings",
-        at: "close-settings",
+        returning: "close-settings",
         outcome: "failed",
       },
     ],
@@ -131,7 +131,7 @@ test("different invocation/return obligation produces a separate finding without
     id: subjectId("other-opener"),
     sourceIds: ["other-opener"],
   });
-  addExecution(input, input.cycles[0], {
+  addExecution(input, input.evaluationRounds[0], {
     release: "33.0.12",
     journey: "other",
     mode: "keyboard",
@@ -140,10 +140,10 @@ test("different invocation/return obligation produces a separate finding without
     paths: [{ id: "other", subjects: ["other-opener", "close-settings"] }],
     checks: [
       {
-        method: "focus/restore@1",
+        checkKind: "urn:openuji:check:focus-restore",
         path: "other",
         invoking: "other-opener",
-        at: "close-settings",
+        returning: "close-settings",
         outcome: "failed",
       },
     ],
@@ -155,25 +155,23 @@ test("different invocation/return obligation produces a separate finding without
     [1, 6],
   );
   const other = Object.values(dataset.details).find(
-    (d) => d.semanticSubject.roles.invoking === subjectId("other-opener"),
+    (d) => d.findingSubject.invokingTransitionId === subjectId("other-opener"),
   );
   assert.equal(other.observations.length, 1);
 });
 test("role-qualified actual modality pair separates relevant focus obligations", () => {
   const input = makeCorrelation();
-  const execution = input.cycles[0].executions[0];
+  const execution = input.evaluationRounds[0].executions[0];
   const returning = execution.segments[0].paths[0].operations[1];
   returning.modalityId = "touch";
   returning.attempts[0].modalityId = "touch";
   const dataset = report(correlationInputs(input));
   assert.equal(dataset.findings.findings.length, 2);
   const touch = Object.values(dataset.details).find(
-    (d) => d.semanticSubject.actualModalities.returning === "touch",
+    (d) => d.findingSubject.returningModalityId === "touch",
   );
-  assert.deepEqual(touch.semanticSubject.actualModalities, {
-    invoking: "keyboard",
-    returning: "touch",
-  });
+  assert.equal(touch.findingSubject.invokingModalityId, "keyboard");
+  assert.equal(touch.findingSubject.returningModalityId, "touch");
   assert.equal(touch.summary.failureObservationCount, 1);
   assert.equal(touch.observations[0].id, execution.observations[0].id);
 });
@@ -184,18 +182,19 @@ test("same axe rule on distinct stable controls stays separate", () => {
     id: subjectId("another-selection-control"),
     sourceIds: ["another-selection-control"],
   });
-  const execution = input.cycles.at(-1).executions[0];
+  const execution = input.evaluationRounds.at(-1).executions[0];
   const obs = execution.observations[0];
-  obs.roles.control = subjectId("another-selection-control");
-  input.cycles
+  obs.controlId = subjectId("another-selection-control");
+  input.evaluationRounds
     .at(-1)
-    .slots.find((s) => s.id === execution.slotId).checks[0].roles.control =
-    obs.roles.control;
+    .plannedExecutions.find(
+      (s) => s.id === execution.plannedExecutionId,
+    ).auditScopes[0].controlIds = [obs.controlId];
   const dataset = report(baselineInputs(input));
   assert.equal(dataset.findings.findings.length, 4);
   assert.equal(dataset.details.F1.summary.failureObservationCount, 5);
   const other = Object.values(dataset.details).find(
-    (d) => d.semanticSubject.roles.control === obs.roles.control,
+    (d) => d.findingSubject.controlId === obs.controlId,
   );
   assert.deepEqual(
     other.observations.map((o) => o.id),
@@ -204,17 +203,66 @@ test("same axe rule on distinct stable controls stays separate", () => {
 });
 test("deduplicate identical ingestion, preserve distinct duplicate-looking observations", () => {
   const input = makeCorrelation();
-  const original = input.cycles[0].executions[0].observations[0];
-  input.cycles[0].executions[0].observations.push(structuredClone(original));
+  const original = input.evaluationRounds[0].executions[0].observations[0];
+  input.evaluationRounds[0].executions[0].observations.push(
+    structuredClone(original),
+  );
   assert.equal(
     onlyDetail(report(correlationInputs(input))).summary
       .failureObservationCount,
     6,
   );
-  input.cycles[0].executions[0].observations.push({
+  const plan = input.evaluationRounds[0].plannedExecutions[0];
+  const execution = input.evaluationRounds[0].executions[0];
+  const path = execution.segments[0].paths[0];
+  const suffix = "/another-occurrence";
+  const sourceCheck = plan.checks[0];
+  const anotherCheck = {
+    ...structuredClone(sourceCheck),
+    id: `${sourceCheck.id}${suffix}`,
+  };
+  anotherCheck.source.id += "-second-occurrence";
+  for (const field of [
+    "checkpointOperationId",
+    "targetOperationId",
+    "returningOperationId",
+  ])
+    anotherCheck[field] += suffix;
+  anotherCheck.source.at = anotherCheck.checkpointOperationId;
+  anotherCheck.source.target = anotherCheck.targetOperationId;
+  plan.checks.push(anotherCheck);
+  plan.operations.push(
+    ...structuredClone(plan.operations).map((op) => ({
+      ...op,
+      id: op.id + suffix,
+    })),
+  );
+  path.operations.push(
+    ...structuredClone(path.operations).map((op) => ({
+      ...op,
+      id: op.id + suffix,
+      planId: op.planId + suffix,
+      attempts: op.attempts.map((attempt) => ({
+        ...attempt,
+        id: attempt.id + suffix,
+      })),
+    })),
+  );
+  const anotherResult = {
     ...structuredClone(original),
-    id: `${original.id}/another-occurrence`,
-  });
+    id: original.id + suffix,
+    checkId: anotherCheck.id,
+    operationIds: original.operationIds.map((id) => id + suffix),
+  };
+  for (const field of [
+    "checkpointOperationId",
+    "targetOperationId",
+    "invokingOperationId",
+    "returningOperationId",
+  ])
+    anotherResult[field] += suffix;
+  execution.checkObservers[anotherCheck.id] = original.observerId;
+  execution.observations.push(anotherResult);
   const dataset = report(correlationInputs(input));
   assert.equal(onlyDetail(dataset).summary.failureObservationCount, 7);
   assert.equal(
@@ -223,22 +271,22 @@ test("deduplicate identical ingestion, preserve distinct duplicate-looking obser
     ).observationIds.length,
     2,
   );
-  input.cycles.push(structuredClone(input.cycles[0]));
+  input.evaluationRounds.push(structuredClone(input.evaluationRounds[0]));
   assert.equal(canonical(report(correlationInputs(input))), canonical(dataset));
 });
 test("shuffled unordered collections preserve identical output; traces retain their order", () => {
   const input = makeBaseline();
   const before = report(baselineInputs(input));
   input.subjects.reverse();
-  input.methods.reverse();
-  input.cycles.reverse();
+
+  input.evaluationRounds.reverse();
   input.findingAliases.reverse();
-  for (const c of input.cycles) {
+  for (const c of input.evaluationRounds) {
     c.executions.reverse();
-    c.slots.reverse();
-    for (const slot of c.slots) {
-      slot.operations.reverse();
-      slot.checks.reverse();
+    c.plannedExecutions.reverse();
+    for (const plannedExecution of c.plannedExecutions) {
+      plannedExecution.operations.reverse();
+      plannedExecution.checks.reverse();
     }
     for (const e of c.executions) {
       e.segments.reverse();
@@ -254,7 +302,7 @@ test("materialisation absence and method revision do not split semantic findings
     delete op.materialisationId;
     for (const attempt of op.attempts) delete attempt.materialisationId;
   }
-  for (const obs of observations(input)) obs.methodVersion = "mock-2";
+  for (const obs of observations(input)) obs.observerVersion = "mock-2";
   const detail = onlyDetail(report(correlationInputs(input)));
   assert.equal(
     detail.summary.id,
@@ -262,7 +310,8 @@ test("materialisation absence and method revision do not split semantic findings
   );
   assert.ok(
     detail.observations.every(
-      (o) => o.materialisationRefs.length === 0 && o.methodVersion === "mock-2",
+      (o) =>
+        o.materialisationRefs.length === 0 && o.observerVersion === "mock-2",
     ),
   );
 });
@@ -271,13 +320,16 @@ test("canonical subject aliases preserve identity; short IDs in other documents 
   const alias = "urn:other-document:open-settings";
   for (const op of operations(input))
     if (op.subjectId === subjectId("open-settings")) op.subjectId = alias;
-  for (const c of input.cycles)
-    for (const s of c.slots) {
+  for (const c of input.evaluationRounds)
+    for (const s of c.plannedExecutions) {
       for (const op of s.operations)
         if (op.subjectId === subjectId("open-settings")) op.subjectId = alias;
-      for (const check of s.checks) check.roles.invoking = alias;
+      for (const check of s.checks) {
+        check.invokingTransitionId = alias;
+        check.source.references.targetEdge = alias;
+      }
     }
-  for (const obs of observations(input)) obs.roles.invoking = alias;
+  for (const obs of observations(input)) obs.invokingTransitionId = alias;
   input.subjectAliases.push({ from: alias, to: subjectId("open-settings") });
   assert.equal(
     onlyDetail(report(correlationInputs(input))).summary.id,
