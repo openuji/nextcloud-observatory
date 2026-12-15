@@ -1,0 +1,24 @@
+---
+import Document from '@/layouts/Document.astro';
+import LandingPage from '@/templates/LandingPage/LandingPage.vue';
+import { samplePage } from '@/data/landing';
+---
+
+<Document
+  title="Structured SEO SSR fixture"
+  jsonLd={[
+    {
+      id: 'fixture-website',
+      data: {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'Workshop </script><script>alert("not executable")</script>',
+        url: 'https://example.test/',
+        description:
+          'A local test fixture for explicitly declared structured SEO data.',
+      },
+    },
+  ]}
+>
+  <LandingPage page={samplePage} />
+</Document>

@@ -2,10 +2,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { browserPolicy, validateBrowserPolicy } from './browser-policy.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 export function clientInventory(name) {
+  validateBrowserPolicy(browserPolicy(name));
   const destination = path.join(root, '.artifacts', `${name}-client.json`);
   const write = async (value) => {
     await mkdir(path.dirname(destination), { recursive: true });
@@ -24,7 +26,12 @@ export function clientInventory(name) {
               name: 'record-client-inventory',
               async generateBundle(_options, bundle) {
                 const normalize = (id) =>
-                  id ? id.replaceAll(root, '').replaceAll('\\', '/') : null;
+                  id
+                    ? (id.startsWith(root)
+                        ? id.slice(root.length)
+                        : id
+                      ).replaceAll('\\', '/')
+                    : null;
                 await write(
                   Object.values(bundle)
                     .filter((item) => item.type === 'chunk')

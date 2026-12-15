@@ -2,7 +2,7 @@
 
 An empty static website, with a Vue component workshop in Storybook. The public homepage contains only the document layout and an empty `<main id="main">`. Sample content stays in Storybook and an isolated SSR test build. Start with **Components / Table** and **Components / List**, then compose them in **Templates / LandingPage**.
 
-Read [AGENTS.md](AGENTS.md) and [architecture.md](architecture.md) before changing the foundation. [BOOTSTRAP.md](BOOTSTRAP.md) defines the bootstrap checks; its public demo pages are intentionally moved to test fixtures to honor the empty-site requirement.
+Read [AGENTS.md](AGENTS.md) and [architecture.md](docs/architecture.md) before changing the foundation. [BOOTSTRAP.md](BOOTSTRAP.md) defines the bootstrap checks; its public demo pages are intentionally moved to test fixtures to honor the empty-site requirement.
 
 ## Setup
 
@@ -19,7 +19,7 @@ Astro: <http://127.0.0.1:4321> (intentionally empty). Storybook: <http://127.0.0
 
 For Linux CI, install the browser and OS dependencies with `pnpm exec playwright install --with-deps chromium`. Installation needs network access; sample content and verification use local assets after installation. On restricted environments, filesystem watchers, local ports and browser processes need to be permitted.
 
-Pinned core versions: Astro **7.5.1**, official Vue integration **7.1.7**, Vue **3.5.47**, Vite **8.4.3**, Vue Vite plugin **6.1.1**, Storybook **11.0.5**, Vue component metadata **3.3.9**, Style Dictionary **5.8.0**, TypeScript **5.9.3**, Vitest **5.1.2**, Playwright **1.66.0**, ESLint **10.15.0**, Prettier **3.10.3**. All direct dependencies are exact versions in `package.json`; the single `pnpm-lock.yaml` fixes the transitive graph. `pnpm-workspace.yaml` holds pnpm 11's install policy only; this is one package, with no workspace packages.
+Pinned core versions: Astro **7.5.1**, official Vue integration **7.1.7**, Vue **3.5.47**, Vite **8.4.3**, Vue Vite plugin **6.1.1**, Storybook **11.0.5**, Vue component metadata **3.3.9**, Style Dictionary **5.8.0**, TypeScript **5.9.3**, Vitest **5.1.2**, Playwright **1.66.0**, ESLint **10.15.0**, Prettier **3.10.3**. All direct web dependencies are exact versions in `package.json`; pnpm uses the repository's active lockfile (currently at the workspace root). Run the web commands below from `apps/web`. The hardening adds no dependencies or workspace packages.
 
 ## Commands
 
@@ -41,7 +41,7 @@ Pinned core versions: Astro **7.5.1**, official Vue integration **7.1.7**, Vue *
 | `pnpm test:hmr`        | Start both dev servers, verify live token changes and restore source                 |
 | `pnpm verify`          | Sequential check, unit tests, both site builds, Storybook, HTML audit, browser tests |
 
-The ports must be free. Browser tests never substitute a dev server for built files. `test:hmr` is a separate development smoke check because it temporarily edits and restores a source token. The root GitHub workflow runs frozen installation and `pnpm verify` with `apps/web` as its working directory.
+The ports must be free. Browser tests never substitute a dev server for built files. `test:hmr` is a separate development smoke check because it temporarily edits and restores a source token. The root GitHub workflow runs frozen installation and `pnpm verify` with `apps/web` as its working directory. A separate `hmr` job runs `pnpm test:hmr` on its own runner, so temporary token edits never race with the static-build gate.
 
 ## Table and List
 
@@ -112,17 +112,17 @@ import { page } from '../data/page';
 </Document>
 ```
 
-The `page` import above represents your authored data module. Keep slots inside Vue composition; the Astro boundary passes props to avoid Astro-to-Vue slot wrappers. `Document` accepts title, description, lang and light/dark theme.
+The `page` import above represents your authored data module. Keep slots inside Vue composition; the Astro boundary passes props to avoid Astro-to-Vue slot wrappers. `Document` accepts title, description, lang, light/dark theme and an optional `jsonLd` array. Structured SEO data must be explicitly declared by ID, schema and route in `config/browser-policy.mjs`; see [the hardening guide](docs/hardening.md).
 
 Vue is the authoring and server-rendering layer. Vue event bindings do not execute in the delivered site because Vue never mounts there. Use native HTML first. `Disclosure.behavior.ts` demonstrates an optional DOM initializer with idempotent attachment, per-instance Escape handling, focus restoration and cleanup. The Storybook enhanced story attaches that exact function on mount and cleans up on unmount. The enhanced test route imports it through a normal bundled Astro `<script>`; editable controls keep their own Escape handling.
 
-The official integration is configured for SSR only, omitting registration of its optional browser renderer. This prevents unused Vue client assets in the static deliverable. See [the static renderer decision](docs/adr/0002-static-renderer.md). Do not add hydration directives or alter the explicit client-module allowlist to accommodate runtime frameworks.
+The official integration is configured for SSR only, omitting registration of its optional browser renderer. This prevents unused Vue client assets in the static deliverable. See [the static renderer decision](docs/adr/0002-static-renderer.md). Do not add hydration directives or approve runtime frameworks in the browser policy. Production and fixtures use `config/astro.shared.mjs`; their entry configs vary only build locations and the inventory profile.
 
 ## Inspect and verify
 
-Run `pnpm verify` before handing off changes. Open `dist/index.html` directly to inspect the empty document. Use `node scripts/serve-static.mjs dist 4321` to inspect its external CSS in a browser. Populated fixtures are under `.test-site/{index.html,dark/index.html,enhanced/index.html}`. Do not deploy `.test-site` or Storybook alongside `dist` unintentionally.
+Run `pnpm verify` before handing off changes. Open `dist/index.html` directly to inspect the empty document. Use `node scripts/serve-static.mjs dist 4321` to inspect its external CSS in a browser. Populated fixtures are under `.test-site/{index.html,dark/index.html,enhanced/index.html,seo/index.html}`. Do not deploy `.test-site` or Storybook alongside `dist` unintentionally.
 
-The HTML parser audit visits every HTML file, resolves local references and fragments, rejects island/slot wrappers, framework attributes, inline styles/scripts, state scripts and unexpected JS preloads, and validates every emitted JS file against its client module inventory and digest. Source checks cover components, templates, behaviors, routes and fixture UI. Ordinary Vue SSR fragment comments such as `<!--[-->` are harmless markup boundaries; they contain no hydration state.
+The HTML parser audit visits every HTML file, resolves local references and fragments, rejects island/slot wrappers, framework attributes, inline executable scripts, state scripts and unexpected JS preloads, and validates every emitted JS file against its client module inventory and digest. Browser entries have exact module and route declarations; each entry's complete static/dynamic import closure is checked independently. The only inert script exception is explicitly declared, validated and safely serialized JSON-LD. Source checks use the installed ESLint parsers and core import/global rules, plus resolved dependency direction, naming and cycle checks. See [policy details and review findings](docs/hardening.md). Ordinary Vue SSR fragment comments such as `<!--[-->` are harmless markup boundaries; they contain no hydration state.
 
 Actual generated excerpts (class hashes are stable; asset hashes change with content):
 
@@ -145,6 +145,6 @@ Actual generated excerpts (class hashes are stable; asset hashes change with con
 --primitive-size-md: 1rem;
 ```
 
-The full dark root changes `--action-primary` to `var(--primitive-color-blue-light)` and repeats the dependent Button alias. Browser tests verify computed theme colors, visible keyboard focus, native operation with JS disabled, independent disclosures, no browser errors, shared SSR/Storybook classes, component/template smoke rendering, and the actual Storybook theme toolbar. Axe checks cover the sample documents and selected story roots against WCAG A/AA tags through 2.2; this is automated sample coverage, not WCAG certification. The homepage intentionally has no heading because it has no visible content.
+The full dark root changes `--action-primary` to `var(--primitive-color-blue-light)` and repeats the dependent Button alias. Browser tests verify computed theme colors, visible keyboard focus, native operation with JS disabled, independent disclosures, no browser errors, shared SSR/Storybook classes, component/template smoke rendering, and the actual Storybook theme toolbar. Axe checks cover the sample documents and selected story roots against WCAG A/AA tags through 2.2; this is automated sample coverage, not WCAG certification. The homepage intentionally has no heading because it has no visible content. This exception is explicit in the site policy's `emptyDocuments` list. When adding real content, remove that route from the list; the generic production tests already discover every built route and check meaningful HTML, no-JS content parity and the same browser policy. Adding static content grants no script permissions.
 
 Storybook's documentation/preview bundles can trigger its large-chunk warning; those assets are separate from the website. Upgrade exact versions deliberately, check peers with `pnpm peers check`, and rerun the full gate. No CMS, remote fonts, images, deployment provider or package publishing setup is included.

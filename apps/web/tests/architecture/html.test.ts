@@ -29,6 +29,11 @@ it.each([
   '<button onclick="run()">Action</button>',
   '<table><tr><th>Title</th></tr></table>',
   '<p id="same">First</p><p id="same">Second</p>',
+  '<a href="java&#x73;cript:alert(1)">Run code</a>',
+  '<a href="java&#x0a;script:alert(1)">Run code</a>',
+  '<script type="importmap">{"imports":{"app":"/runtime.js"}}</script>',
+  '<iframe src="https://example.test/embedded"></iframe>',
+  '<svg><script href="/runtime.js"></script></svg>',
 ])('rejects invalid built HTML %#', (bad) => {
   expect(() =>
     auditDocument(valid.replace('</main>', `${bad}</main>`)),
@@ -48,7 +53,7 @@ it('requires a module inventory and rejects framework runtimes by module ID', ()
       ),
       { route: '/enhanced/' },
     ),
-  ).toThrow(/Uninventoried/);
+  ).toThrow(/Unapproved|Unexpected/);
 });
 it('fails for missing build output', async () => {
   await expect(

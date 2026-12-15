@@ -3,46 +3,122 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  browserPolicy,
+  noBrowserCode,
+  validateBrowserPolicy,
+  isFrameworkClientModule,
+} from '../config/browser-policy.mjs';
+import {
+  validateStructuredData,
+  serializeStructuredData,
+} from '../src/seo/structured-data.mjs';
 
-const enhancement =
-  'tests/site/pages/enhanced.astro?astro&type=script&index=0&lang.ts';
-const approvedModules = new Set([
-  enhancement,
-  'src/components/Disclosure/Disclosure.behavior.ts',
-]);
 const fail = (message) => {
   throw new Error(message);
 };
+const uniqueStrings = (items) =>
+  Array.isArray(items) &&
+  items.every((item) => typeof item === 'string' && item.length > 0) &&
+  new Set(items).size === items.length;
+const localFile = (name) =>
+  typeof name === 'string' &&
+  !name.startsWith('/') &&
+  !/[?#\\]/.test(name) &&
+  name.split('/').every((part) => part && part !== '.' && part !== '..');
 
-export function auditInventory(inventory) {
+/** Validate every chunk, then each entry's transitive closure against its own policy. */
+export function auditInventory(inventory, policy = noBrowserCode) {
+  validateBrowserPolicy(policy);
   if (!Array.isArray(inventory)) fail('Invalid client inventory');
-  const files = new Set();
+  const chunks = new Map();
+  const entries = new Map();
+  const approvedModules = new Set(
+    policy.entries.flatMap((entry) => entry.modules),
+  );
   for (const chunk of inventory) {
-    if (files.has(chunk.file)) fail('Duplicate client chunk');
-    files.add(chunk.file);
+    if (!localFile(chunk.file) || chunks.has(chunk.file))
+      fail('Duplicate or invalid client chunk');
+    chunks.set(chunk.file, chunk);
     if (
-      !Array.isArray(chunk.modules) ||
-      chunk.modules.length === 0 ||
-      chunk.modules.some((id) => !approvedModules.has(id))
+      !uniqueStrings(chunk.modules) ||
+      !chunk.modules.length ||
+      chunk.modules.some(
+        (id) => !approvedModules.has(id) || isFrameworkClientModule(id),
+      )
     )
       fail(`Unapproved browser module in ${chunk.file}`);
-    if (chunk.entry && chunk.facade !== enhancement)
-      fail(`Unapproved entry ${chunk.facade}`);
+    if (
+      !Array.isArray(chunk.imports) ||
+      !Array.isArray(chunk.dynamicImports) ||
+      !uniqueStrings(chunk.imports) ||
+      !uniqueStrings(chunk.dynamicImports) ||
+      typeof chunk.entry !== 'boolean'
+    )
+      fail('Malformed client chunk metadata');
+    if (chunk.facade !== null && !approvedModules.has(chunk.facade))
+      fail(`Unapproved facade ${chunk.facade}`);
+    if (chunk.entry) {
+      const entry = policy.entries.find(
+        (entry) => entry.source === chunk.facade,
+      );
+      if (!entry || entries.has(entry.id))
+        fail(`Unapproved or duplicate entry ${chunk.facade}`);
+      entries.set(entry.id, chunk);
+    }
     if (!/^[a-f0-9]{64}$/.test(chunk.sha256))
       fail('Missing chunk content digest');
   }
   for (const chunk of inventory)
     for (const imported of [...chunk.imports, ...chunk.dynamicImports]) {
-      if (!files.has(imported))
+      if (!chunks.has(imported))
         fail(`Uninventoried browser import ${imported}`);
     }
+  const closures = new Map();
+  const reached = new Set();
+  for (const entry of policy.entries) {
+    const start = entries.get(entry.id);
+    if (!start) fail(`Missing declared browser entry ${entry.id}`);
+    const files = new Set();
+    function walk(file) {
+      if (files.has(file)) return;
+      files.add(file);
+      reached.add(file);
+      const chunk = chunks.get(file);
+      if (chunk.modules.some((id) => !entry.modules.includes(id)))
+        fail(`Module outside entry policy ${entry.id}: ${file}`);
+      for (const imported of [...chunk.imports, ...chunk.dynamicImports])
+        walk(imported);
+    }
+    walk(start.file);
+    closures.set(entry.id, files);
+  }
+  if (reached.size !== chunks.size)
+    fail('Unreachable/unapproved browser chunk');
+  return { chunks, entries, closures };
 }
 
+const attributes = (node) =>
+  Object.fromEntries(
+    (node?.attrs ?? []).map(({ name, value }) => [name, value]),
+  );
+function text(node) {
+  if (['script', 'style', 'template'].includes(node.tagName)) return '';
+  return node.nodeName === '#text'
+    ? node.value
+    : (node.childNodes ?? []).map(text).join('');
+}
+
+/**
+ * @typedef {{ file: string, entry: boolean, facade: string | null, modules: string[], imports: string[], dynamicImports: string[], sha256: string }} ClientChunk
+ * @param {string} html
+ * @param {{ route?: string, inventory?: ClientChunk[], policy?: import('../config/browser-policy.mjs').BrowserPolicy }} options
+ */
 export function auditDocument(
   html,
-  { route = '/', inventory = [], allowEmpty = false } = {},
+  { route = '/', inventory = [], policy = noBrowserCode } = {},
 ) {
-  auditInventory(inventory);
+  const graph = auditInventory(inventory, policy);
   const parseErrors = [];
   const document = parse(html, {
     onParseError: (error) => parseErrors.push(error.code),
@@ -56,56 +132,67 @@ export function auditDocument(
   }
   walk(document);
   const elements = nodes.filter((node) => node.tagName);
-  const attrs = (node) =>
-    Object.fromEntries(
-      (node.attrs ?? []).map(({ name, value }) => [name, value]),
-    );
   const root = elements.find((node) => node.tagName === 'html');
   if (
     !nodes.some((node) => node.nodeName === '#documentType') ||
-    !attrs(root).lang
+    !attributes(root).lang
   )
     fail('Missing doctype or document language');
-  if (!['light', 'dark'].includes(attrs(root)['data-theme']))
+  if (!['light', 'dark'].includes(attributes(root)['data-theme']))
     fail('Missing explicit root theme');
-  if (
-    !elements.some(
-      (node) =>
-        node.tagName === 'title' &&
-        node.childNodes.some((text) => text.value?.trim()),
-    )
-  )
+  if (!elements.some((node) => node.tagName === 'title' && text(node).trim()))
     fail('Missing title');
   if (
     !elements.some(
-      (node) => node.tagName === 'meta' && attrs(node).charset === 'utf-8',
+      (node) => node.tagName === 'meta' && attributes(node).charset === 'utf-8',
     )
   )
     fail('Missing charset');
   if (
     !elements.some(
-      (node) => node.tagName === 'meta' && attrs(node).name === 'viewport',
+      (node) => node.tagName === 'meta' && attributes(node).name === 'viewport',
     )
   )
     fail('Missing viewport');
-  if (elements.filter((node) => node.tagName === 'main').length !== 1)
-    fail('Expected one main landmark');
+  const mains = elements.filter((node) => node.tagName === 'main');
+  if (mains.length !== 1) fail('Expected one main landmark');
+  const empty = !mains[0].childNodes.some(
+    (node) => node.tagName || (node.nodeName === '#text' && node.value.trim()),
+  );
+  const headings = elements.filter((node) => node.tagName === 'h1');
   if (
-    !allowEmpty &&
-    elements.filter((node) => node.tagName === 'h1').length !== 1
+    !(
+      empty &&
+      policy.emptyDocuments.includes(route) &&
+      !text(elements.find((node) => node.tagName === 'body')).trim()
+    ) &&
+    (headings.length !== 1 ||
+      !text(headings[0]).trim() ||
+      !text(mains[0]).trim())
   )
-    fail('Expected one meaningful h1');
+    fail('Expected one meaningful h1 and main content');
   if (
     !elements.some(
-      (node) => node.tagName === 'link' && attrs(node).rel === 'stylesheet',
+      (node) =>
+        node.tagName === 'link' && attributes(node).rel === 'stylesheet',
     )
   )
     fail('Missing external stylesheet');
   const references = [];
   const ids = new Set();
-  const scripts = [];
+  const expectedEntries = policy.entries.filter((entry) =>
+    entry.routes.includes(route),
+  );
+  const expectedSeo = policy.jsonLd.filter((entry) =>
+    entry.routes.includes(route),
+  );
+  const scripts = new Set();
+  const seo = new Set();
+  const allowedFiles = new Set(
+    expectedEntries.flatMap((entry) => [...graph.closures.get(entry.id)]),
+  );
   for (const node of elements) {
-    const attributes = attrs(node);
+    const attrs = attributes(node);
     if (
       [
         'astro-island',
@@ -113,63 +200,110 @@ export function auditDocument(
         'astro-static-slot',
         'style',
         'base',
+        'iframe',
+        'object',
+        'embed',
       ].includes(node.tagName)
     )
       fail(`Forbidden tag ${node.tagName}`);
-    for (const key of Object.keys(attributes)) {
+    for (const key of Object.keys(attrs)) {
       if (
         /^(data-astro-|data-v-|data-server-rendered$|on[a-z])/.test(key) ||
         ['style', 'data-state'].includes(key)
       )
         fail(`Forbidden framework/inline attribute ${key}`);
     }
-    if (attributes.id) {
-      if (ids.has(attributes.id)) fail(`Duplicate id ${attributes.id}`);
-      ids.add(attributes.id);
-    }
-    if (node.tagName === 'script') {
-      if (
-        route !== '/enhanced/' ||
-        !attributes.src ||
-        attributes.type !== 'module'
-      )
-        fail(`Unexpected executable/state script on ${route}`);
-      const chunk = inventory.find(
-        (entry) =>
-          `/${entry.file}` === attributes.src &&
-          entry.entry &&
-          entry.facade === enhancement,
-      );
-      if (!chunk) fail(`Uninventoried script ${attributes.src}`);
-      scripts.push(attributes.src);
+    if (attrs.id) {
+      if (ids.has(attrs.id)) fail(`Duplicate id ${attrs.id}`);
+      ids.add(attrs.id);
     }
     if (
-      node.tagName === 'link' &&
-      (attributes.rel === 'modulepreload' ||
-        (attributes.rel === 'preload' && attributes.as === 'script'))
-    ) {
+      node.tagName === 'meta' &&
+      attrs['http-equiv']?.toLowerCase() === 'refresh'
+    )
+      fail('Unapproved redirect');
+    if (node.tagName === 'script') {
+      if (node.namespaceURI !== 'http://www.w3.org/1999/xhtml')
+        fail('Unapproved foreign script');
+      if (attrs.type === 'application/ld+json') {
+        const declaration = expectedSeo.find((entry) => entry.id === attrs.id);
+        if (
+          !declaration ||
+          Object.keys(attrs).some((key) => !['id', 'type'].includes(key)) ||
+          node.parentNode.tagName !== 'head'
+        )
+          fail(`Unapproved structured SEO data on ${route}`);
+        const raw = node.childNodes
+          .map((child) => child.value ?? '')
+          .join('')
+          .trim();
+        const data = JSON.parse(raw);
+        validateStructuredData(data, declaration.schema);
+        if (raw !== serializeStructuredData(data))
+          fail('Structured SEO data must use the safe canonical serializer');
+        seo.add(declaration.id);
+      } else {
+        if (
+          attrs.type !== 'module' ||
+          !attrs.src ||
+          Object.keys(attrs).some((key) => !['src', 'type'].includes(key)) ||
+          node.childNodes.some((child) => child.value?.trim())
+        )
+          fail(`Unexpected executable/state script on ${route}`);
+        const entry = expectedEntries.find(
+          (entry) => attrs.src === `/${graph.entries.get(entry.id).file}`,
+        );
+        if (!entry || scripts.has(entry.id))
+          fail(`Unapproved script or route: ${attrs.src} on ${route}`);
+        scripts.add(entry.id);
+      }
+    }
+    if (node.tagName === 'link') {
+      const rel = (attrs.rel ?? '').toLowerCase().split(/\s+/);
+      if (rel.includes('import')) fail('Unapproved HTML import');
       if (
-        route !== '/enhanced/' ||
-        !inventory.some((entry) => `/${entry.file}` === attributes.href)
-      )
-        fail('Unexpected JS preload');
+        rel.includes('modulepreload') ||
+        ((rel.includes('preload') || rel.includes('prefetch')) &&
+          (attrs.as?.toLowerCase() === 'script' ||
+            /\.(?:m?js)(?:[?#]|$)/i.test(attrs.href ?? '')))
+      ) {
+        if (
+          !attrs.href?.startsWith('/') ||
+          !allowedFiles.has(attrs.href.slice(1))
+        )
+          fail('Unexpected JS preload');
+      }
     }
-    for (const key of ['href', 'src', 'poster', 'action']) {
-      if (attributes[key]) references.push(attributes[key]);
+    for (const key of [
+      'href',
+      'src',
+      'poster',
+      'action',
+      'formaction',
+      'xlink:href',
+    ]) {
+      if (attrs[key]) {
+        const url = new URL(attrs[key], 'https://audit.invalid');
+        if (['javascript:', 'vbscript:', 'data:'].includes(url.protocol))
+          fail('Unapproved executable/data URL');
+        references.push(attrs[key]);
+      }
     }
-    if (attributes.srcset)
-      for (const source of attributes.srcset.split(','))
+    if (attrs.srcset)
+      for (const source of attrs.srcset.split(','))
         references.push(source.trim().split(/\s+/)[0]);
     if (
       node.tagName === 'table' &&
       !node.childNodes.some((child) => child.tagName === 'caption')
     )
       fail('Table without caption');
-    if (node.tagName === 'th' && !['col', 'row'].includes(attributes.scope))
+    if (node.tagName === 'th' && !['col', 'row'].includes(attrs.scope))
       fail('Table header missing scope');
   }
-  if (route === '/enhanced/' && scripts.length !== 1)
-    fail('Expected one enhancement script');
+  if (scripts.size !== expectedEntries.length)
+    fail(`Missing declared executable script on ${route}`);
+  if (seo.size !== expectedSeo.length)
+    fail(`Missing declared structured SEO data on ${route}`);
   return { references, ids };
 }
 
@@ -180,32 +314,51 @@ async function allFiles(directory) {
     if (entry.isDirectory()) result.push(...(await allFiles(file)));
     else result.push(file);
   }
-  return result;
+  return result.sort();
+}
+export function documentRoute(relative) {
+  return (
+    '/' +
+    relative
+      .split(path.sep)
+      .join('/')
+      .replace(/index\.html$/, '')
+  );
+}
+export async function builtRoutes(directory) {
+  return (await allFiles(path.resolve(directory)))
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => documentRoute(path.relative(path.resolve(directory), file)));
 }
 
-export async function auditOutput(directory, inventoryFile) {
+export async function auditOutput(
+  directory,
+  inventoryFile,
+  policy = noBrowserCode,
+) {
   const root = path.resolve(directory);
   const inventory = JSON.parse(await readFile(inventoryFile, 'utf8'));
-  auditInventory(inventory);
-  const files = await allFiles(root); // Missing output is a failure, never an empty pass.
+  auditInventory(inventory, policy);
+  const files = await allFiles(root);
   const htmlFiles = files.filter((file) => file.endsWith('.html'));
   if (!htmlFiles.length) fail('Missing built HTML');
   const documents = new Map();
+  const routes = new Set();
   for (const file of htmlFiles) {
-    const route = `/${path
-      .relative(root, file)
-      .split(path.sep)
-      .join('/')
-      .replace(/index\.html$/, '')}`;
+    const route = documentRoute(path.relative(root, file));
+    routes.add(route);
     documents.set(
       file,
-      auditDocument(await readFile(file, 'utf8'), {
-        route,
-        inventory,
-        allowEmpty: path.basename(root) === 'dist' && route === '/',
-      }),
+      auditDocument(await readFile(file, 'utf8'), { route, inventory, policy }),
     );
   }
+  for (const declared of [...policy.entries, ...policy.jsonLd])
+    for (const route of declared.routes) {
+      if (!routes.has(route)) fail(`Policy route absent from build: ${route}`);
+    }
+  for (const route of policy.emptyDocuments)
+    if (!routes.has(route))
+      fail(`Empty-document exception absent from build: ${route}`);
   for (const [file, { references }] of documents) {
     const route = '/' + path.relative(root, file).split(path.sep).join('/');
     for (const ref of references) {
@@ -227,7 +380,7 @@ export async function auditOutput(directory, inventoryFile) {
         fail(`Missing fragment ${ref} in ${file}`);
     }
   }
-  const jsFiles = files.filter((file) => /\.(?:m?js)$/.test(file));
+  const jsFiles = files.filter((file) => /\.(?:[mc]?js)$/i.test(file));
   if (jsFiles.length !== inventory.length)
     fail('JS files do not match audited client inventory');
   for (const file of jsFiles) {
@@ -250,10 +403,12 @@ if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const [directory, inventory] = process.argv.slice(2);
-  if (!directory || !inventory)
-    fail('Usage: audit-html.mjs <built directory> <client inventory>');
+  const [directory, inventory, profile] = process.argv.slice(2);
+  if (!directory || !inventory || !profile)
+    fail(
+      'Usage: audit-html.mjs <built directory> <client inventory> <policy name>',
+    );
   console.log(
-    `${directory}: ${JSON.stringify(await auditOutput(directory, inventory))}; HTML/CSS/JS policy valid.`,
+    `${directory}: ${JSON.stringify(await auditOutput(directory, inventory, browserPolicy(profile)))}; HTML/CSS/JS/SEO policy valid.`,
   );
 }

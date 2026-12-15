@@ -20,7 +20,7 @@
     "build": "pnpm tokens:build && astro build",
     "build:fixtures": "pnpm tokens:build && astro build --config astro.fixtures.config.mjs",
     "build-storybook": "pnpm tokens:build && storybook build --disable-telemetry",
-    "audit:html": "node scripts/audit-html.mjs dist .artifacts/site-client.json && node scripts/audit-html.mjs .test-site .artifacts/fixtures-client.json",
+    "audit:html": "node scripts/audit-html.mjs dist .artifacts/site-client.json site && node scripts/audit-html.mjs .test-site .artifacts/fixtures-client.json fixtures",
     "test:e2e": "playwright test",
     "verify": "pnpm check && pnpm test && pnpm build && pnpm build:fixtures && pnpm build-storybook && pnpm audit:html && pnpm test:e2e",
     "test:hmr": "node scripts/smoke-hmr.mjs"

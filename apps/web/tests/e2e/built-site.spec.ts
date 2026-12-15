@@ -2,6 +2,13 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { moduleName } from '../../config/vite.shared';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
+import { browserPolicies } from '../../config/browser-policy.mjs';
+import {
+  auditDocument,
+  auditInventory,
+  builtRoutes,
+} from '../../scripts/audit-html.mjs';
 
 const site = 'http://127.0.0.1:4321';
 const fixtures = 'http://127.0.0.1:4322';
@@ -39,22 +46,60 @@ async function axe(page: Page, story = false) {
   expect((await builder.analyze()).violations).toEqual([]);
 }
 
-test('production is an empty document shell with no browser JavaScript', async ({
+test('every production document obeys its browser policy and renders without hydration', async ({
   page,
+  browser,
 }) => {
   const errors = collectErrors(page);
   const scripts: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'script') scripts.push(request.url());
   });
-  await page.goto(site);
-  await expect(page).toHaveTitle('Nextcloud Observatory');
-  await expect(page.locator('main')).toBeEmpty();
-  await expect(page.locator('body')).toHaveText('');
-  await expect(page.locator('script, astro-island')).toHaveCount(0);
-  expect(scripts).toEqual([]);
-  expect(errors).toEqual([]);
-  await axe(page);
+  const inventory = JSON.parse(
+    await readFile('.artifacts/site-client.json', 'utf8'),
+  );
+  const policy = browserPolicies.site;
+  const graph = auditInventory(inventory, policy);
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const staticPage = await noJs.newPage();
+    for (const route of await builtRoutes('dist')) {
+      scripts.length = 0;
+      const response = await page.goto(`${site}${route}`);
+      expect(response?.ok()).toBe(true);
+      auditDocument(await response!.text(), { route, policy, inventory });
+      await expect(page.locator('main')).toHaveCount(1);
+      await expect(
+        page.locator('astro-island, astro-slot, astro-static-slot'),
+      ).toHaveCount(0);
+      const allowed = new Set(
+        policy.entries
+          .filter((entry) => entry.routes.includes(route))
+          .flatMap((entry) =>
+            [...graph.closures.get(entry.id)!].map((file) => `${site}/${file}`),
+          ),
+      );
+      for (const url of scripts) expect(allowed.has(url)).toBe(true);
+      await staticPage.goto(`${site}${route}`);
+      expect(await staticPage.locator('main').textContent()).toBe(
+        await page.locator('main').textContent(),
+      );
+      expect(errors).toEqual([]);
+      await axe(page);
+    }
+  } finally {
+    await noJs.close();
+  }
+});
+
+test('explicit empty-document exceptions remain empty for this scaffold', async ({
+  page,
+}) => {
+  for (const route of browserPolicies.site.emptyDocuments) {
+    await page.goto(`${site}${route}`);
+    await expect(page.locator('main')).toBeEmpty();
+    await expect(page.locator('body')).toHaveText('');
+  }
 });
 
 test('all built fixtures work with JavaScript disabled', async ({
@@ -63,7 +108,7 @@ test('all built fixtures work with JavaScript disabled', async ({
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
-    for (const route of ['/', '/dark/']) {
+    for (const route of ['/', '/dark/', '/seo/']) {
       await page.goto(`${fixtures}${route}`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Community workspace',
@@ -96,6 +141,30 @@ test('all built fixtures work with JavaScript disabled', async ({
   } finally {
     await context.close();
   }
+});
+
+test('declared SEO JSON-LD is inert, safely escaped and requires no browser script', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const scripts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script') scripts.push(request.url());
+  });
+  const response = await page.goto(`${fixtures}/seo/`);
+  const html = await response!.text();
+  expect(html).toContain('\\u003c/script\\u003e');
+  await expect(page.locator('script')).toHaveCount(1);
+  const data = JSON.parse(
+    (await page
+      .locator('head > script#fixture-website[type="application/ld+json"]')
+      .textContent())!,
+  );
+  expect(data['@type']).toBe('WebSite');
+  expect(data.name).toContain('</script><script>');
+  expect(scripts).toEqual([]);
+  expect(errors).toEqual([]);
+  await axe(page);
 });
 
 test('enhancement keeps instances independent and returns keyboard focus', async ({

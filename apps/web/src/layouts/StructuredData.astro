@@ -1,0 +1,15 @@
+---
+import { serializeStructuredData } from '../seo/structured-data.mjs';
+import type { StructuredDataDeclaration } from '../seo/structured-data.mjs';
+
+type Props = StructuredDataDeclaration;
+const { id, data } = Astro.props;
+if (!/^[a-z][a-z0-9-]*$/.test(id))
+  throw new Error('Invalid structured SEO declaration id');
+---
+
+<script
+  type="application/ld+json"
+  id={id}
+  set:html={serializeStructuredData(data)}
+/>
