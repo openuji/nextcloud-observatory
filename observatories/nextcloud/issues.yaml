@@ -1,0 +1,3 @@
+revision: nextcloud-issues-1
+# Maintained real associations only; synthetic examples live in test fixtures.
+associations: []

@@ -1,0 +1,6 @@
+.data/
+node_modules/
+.pnpm-store/
+packages/*/dist/
+*.log
+.DS_Store

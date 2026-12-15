@@ -1,0 +1,5103 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "productId": "nextcloud",
+  "releases": [
+    "33.0.12",
+    "34.0.7",
+    "35.0.4"
+  ],
+  "experiences": [
+    {
+      "id": "browse",
+      "label": "Browse files and folders"
+    },
+    {
+      "id": "actions",
+      "label": "Access file actions"
+    },
+    {
+      "id": "move-copy",
+      "label": "Move and copy files"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "A",
+      "label": "Browse and inspect actions"
+    },
+    {
+      "id": "B",
+      "label": "Explore destination dialogs"
+    },
+    {
+      "id": "setup",
+      "label": "Prepare signed-in session"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "b1",
+      "label": "Open file list",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b2",
+      "label": "Open folder",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b3",
+      "label": "Return to parent",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b4",
+      "label": "Select file",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b5",
+      "label": "Clear selection",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b6",
+      "label": "Select folder",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b7",
+      "label": "Change sorting",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b8",
+      "label": "Change sort direction",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b9",
+      "label": "Open breadcrumb destination",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "b10",
+      "label": "Return to file list",
+      "experienceIds": [
+        "browse"
+      ]
+    },
+    {
+      "id": "a1",
+      "label": "Open file actions",
+      "experienceIds": [
+        "actions"
+      ]
+    },
+    {
+      "id": "a2",
+      "label": "Dismiss file actions",
+      "experienceIds": [
+        "actions"
+      ]
+    },
+    {
+      "id": "a3",
+      "label": "Open folder actions",
+      "experienceIds": [
+        "actions"
+      ]
+    },
+    {
+      "id": "a4",
+      "label": "Dismiss folder actions",
+      "experienceIds": [
+        "actions"
+      ]
+    },
+    {
+      "id": "a5",
+      "label": "Open another file action menu",
+      "experienceIds": [
+        "actions"
+      ]
+    },
+    {
+      "id": "a6",
+      "label": "Dismiss another file action menu",
+      "experienceIds": [
+        "actions"
+      ]
+    },
+    {
+      "id": "a7",
+      "label": "Open actions for copy",
+      "experienceIds": [
+        "actions"
+      ]
+    },
+    {
+      "id": "a8",
+      "label": "Choose copy",
+      "experienceIds": [
+        "actions"
+      ]
+    },
+    {
+      "id": "m1",
+      "label": "Choose move from file actions",
+      "experienceIds": [
+        "move-copy"
+      ]
+    },
+    {
+      "id": "m2",
+      "label": "Open destination folder",
+      "experienceIds": [
+        "move-copy"
+      ]
+    },
+    {
+      "id": "m3",
+      "label": "Select destination",
+      "experienceIds": [
+        "move-copy"
+      ]
+    },
+    {
+      "id": "m4",
+      "label": "Cancel destination dialog",
+      "experienceIds": [
+        "move-copy"
+      ]
+    },
+    {
+      "id": "m5",
+      "label": "Inspect copy destination",
+      "experienceIds": [
+        "move-copy"
+      ]
+    },
+    {
+      "id": "m6",
+      "label": "Confirm copy",
+      "experienceIds": [
+        "move-copy"
+      ]
+    },
+    {
+      "id": "s1",
+      "label": "Prepare authenticated session",
+      "experienceIds": [],
+      "inScope": false
+    }
+  ],
+  "methods": [
+    {
+      "id": "axe/label@1",
+      "label": "axe: label",
+      "kind": "axe",
+      "revision": "mock-1"
+    },
+    {
+      "id": "axe/button-name@1",
+      "label": "axe: button-name",
+      "kind": "axe",
+      "revision": "mock-1"
+    },
+    {
+      "id": "focus/restore@1",
+      "label": "Focus restoration",
+      "kind": "focus",
+      "revision": "mock-1"
+    }
+  ],
+  "findingDefinitions": [
+    {
+      "id": "F1",
+      "label": "File selection control lacks an accessible name",
+      "methodId": "axe/label@1",
+      "evaluationSubjectId": "selection-control"
+    },
+    {
+      "id": "F2",
+      "label": "File action menu control lacks an accessible name",
+      "methodId": "axe/button-name@1",
+      "evaluationSubjectId": "file-action-control"
+    },
+    {
+      "id": "F3",
+      "label": "Focus not restored after closing destination dialog",
+      "methodId": "focus/restore@1",
+      "evaluationSubjectId": "move-dialog-return"
+    }
+  ],
+  "issueSnapshots": [
+    {
+      "findingId": "F1",
+      "url": "https://example.invalid/issues/101",
+      "status": "open",
+      "observedAt": "2026-12-10T18:00:00Z"
+    },
+    {
+      "findingId": "F3",
+      "url": "https://example.invalid/issues/102",
+      "status": "open",
+      "observedAt": "2026-12-10T18:00:00Z"
+    },
+    {
+      "findingId": "F3",
+      "url": "https://example.invalid/issues/102",
+      "status": "closed",
+      "observedAt": "2026-12-11T18:00:00Z"
+    }
+  ],
+  "cycles": [
+    {
+      "id": "cycle-1",
+      "startedAt": "2026-12-07T08:00:00Z",
+      "finishedAt": "2026-12-07T09:00:00Z",
+      "plannedExecutionIds": [
+        "1-33.0.12-A-default",
+        "1-33.0.12-A-keyboard",
+        "1-34.0.7-A-default",
+        "1-34.0.7-A-keyboard",
+        "1-35.0.4-A-default",
+        "1-35.0.4-A-keyboard"
+      ],
+      "executions": [
+        {
+          "id": "1-33.0.12-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-1",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "1-33.0.12-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "1-33.0.12-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "1-33.0.12-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "1-33.0.12-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "1-33.0.12-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "1-33.0.12-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-1",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "1-33.0.12-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "1-33.0.12-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "1-33.0.12-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "1-33.0.12-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "1-33.0.12-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "1-33.0.12-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "1-33.0.12-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "1-33.0.12-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "1-34.0.7-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-1",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "1-34.0.7-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "1-34.0.7-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "1-34.0.7-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "1-34.0.7-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "1-34.0.7-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "1-34.0.7-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-1",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "1-34.0.7-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "1-34.0.7-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "1-34.0.7-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "1-34.0.7-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "1-34.0.7-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "1-34.0.7-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "1-34.0.7-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "1-34.0.7-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "1-35.0.4-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-1",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "1-35.0.4-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "1-35.0.4-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "1-35.0.4-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-2"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "1-35.0.4-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "1-35.0.4-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "1-35.0.4-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-1",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "1-35.0.4-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "1-35.0.4-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "1-35.0.4-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-2"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "1-35.0.4-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "1-35.0.4-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "1-35.0.4-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "1-35.0.4-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "1-35.0.4-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cycle-2",
+      "startedAt": "2026-12-10T08:00:00Z",
+      "finishedAt": "2026-12-10T09:00:00Z",
+      "plannedExecutionIds": [
+        "2-33.0.12-A-default",
+        "2-33.0.12-A-keyboard",
+        "2-33.0.12-B-default",
+        "2-33.0.12-B-keyboard",
+        "2-34.0.7-A-default",
+        "2-34.0.7-A-keyboard",
+        "2-34.0.7-B-default",
+        "2-34.0.7-B-keyboard",
+        "2-35.0.4-A-default",
+        "2-35.0.4-A-keyboard",
+        "2-35.0.4-B-default",
+        "2-35.0.4-B-keyboard"
+      ],
+      "executions": [
+        {
+          "id": "2-33.0.12-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-33.0.12-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-33.0.12-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-33.0.12-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-33.0.12-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "2-33.0.12-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-33.0.12-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-33.0.12-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-33.0.12-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-33.0.12-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-33.0.12-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "2-33.0.12-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "2-33.0.12-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "2-33.0.12-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-33.0.12-B-default",
+          "testId": "B",
+          "inputModeId": "default",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-33.0.12-B-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-33.0.12-B-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-33.0.12-B-default/main",
+              "journeyId": "B",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "2-33.0.12-B-default/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m1/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-B-default/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-B-default/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-B-default/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m4/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-33.0.12-B-default/check/1",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "2-33.0.12-B-default/main/move-dialog/1",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-33.0.12-B-keyboard",
+          "testId": "B",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-33.0.12-B-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-33.0.12-B-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-33.0.12-B-keyboard/main",
+              "journeyId": "B",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "2-33.0.12-B-keyboard/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m1/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-B-keyboard/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-B-keyboard/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "2-33.0.12-B-keyboard/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m4/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-33.0.12-B-keyboard/check/1",
+              "methodId": "focus/restore@1",
+              "evaluationSubjectId": "move-dialog-return",
+              "atOperationId": "2-33.0.12-B-keyboard/main/move-dialog/4",
+              "targetOperationId": "2-33.0.12-B-keyboard/main/move-dialog/1",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-34.0.7-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-34.0.7-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-34.0.7-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-34.0.7-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-34.0.7-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "2-34.0.7-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-34.0.7-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-34.0.7-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-34.0.7-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-34.0.7-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-34.0.7-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "2-34.0.7-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "2-34.0.7-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "2-34.0.7-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-34.0.7-B-default",
+          "testId": "B",
+          "inputModeId": "default",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-34.0.7-B-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-34.0.7-B-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-34.0.7-B-default/main",
+              "journeyId": "B",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "2-34.0.7-B-default/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m1/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-B-default/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-B-default/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-B-default/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m4/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-34.0.7-B-default/check/1",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "2-34.0.7-B-default/main/move-dialog/1",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-34.0.7-B-keyboard",
+          "testId": "B",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-34.0.7-B-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-34.0.7-B-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-34.0.7-B-keyboard/main",
+              "journeyId": "B",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "2-34.0.7-B-keyboard/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m1/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-B-keyboard/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-B-keyboard/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "2-34.0.7-B-keyboard/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m4/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-34.0.7-B-keyboard/check/1",
+              "methodId": "focus/restore@1",
+              "evaluationSubjectId": "move-dialog-return",
+              "atOperationId": "2-34.0.7-B-keyboard/main/move-dialog/4",
+              "targetOperationId": "2-34.0.7-B-keyboard/main/move-dialog/1",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-35.0.4-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-35.0.4-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-35.0.4-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-35.0.4-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-2"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-35.0.4-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "2-35.0.4-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-35.0.4-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-35.0.4-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-35.0.4-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-35.0.4-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-2"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-35.0.4-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "2-35.0.4-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "2-35.0.4-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "2-35.0.4-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-35.0.4-B-default",
+          "testId": "B",
+          "inputModeId": "default",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-35.0.4-B-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-35.0.4-B-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-35.0.4-B-default/main",
+              "journeyId": "B",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "2-35.0.4-B-default/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m1/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-B-default/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-B-default/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-B-default/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m4/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-35.0.4-B-default/check/1",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "2-35.0.4-B-default/main/move-dialog/1",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "2-35.0.4-B-keyboard",
+          "testId": "B",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-2",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "2-35.0.4-B-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "2-35.0.4-B-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "2-35.0.4-B-keyboard/main",
+              "journeyId": "B",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "2-35.0.4-B-keyboard/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m1/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-B-keyboard/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-B-keyboard/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "2-35.0.4-B-keyboard/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m4/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "2-35.0.4-B-keyboard/check/1",
+              "methodId": "focus/restore@1",
+              "evaluationSubjectId": "move-dialog-return",
+              "atOperationId": "2-35.0.4-B-keyboard/main/move-dialog/4",
+              "targetOperationId": "2-35.0.4-B-keyboard/main/move-dialog/1",
+              "result": {
+                "outcome": "passed"
+              },
+              "evidence": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cycle-3",
+      "startedAt": "2026-12-14T08:00:00Z",
+      "finishedAt": "2026-12-14T09:00:00Z",
+      "plannedExecutionIds": [
+        "3-33.0.12-A-default",
+        "3-33.0.12-A-keyboard",
+        "3-33.0.12-B-default",
+        "3-33.0.12-B-keyboard",
+        "3-34.0.7-A-default",
+        "3-34.0.7-A-keyboard",
+        "3-34.0.7-B-default",
+        "3-34.0.7-B-keyboard",
+        "3-35.0.4-A-default",
+        "3-35.0.4-A-keyboard",
+        "3-35.0.4-B-default",
+        "3-35.0.4-B-keyboard"
+      ],
+      "executions": [
+        {
+          "id": "3-33.0.12-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-33.0.12-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-33.0.12-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-33.0.12-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "3-33.0.12-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-33.0.12-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-33.0.12-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-33.0.12-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-33.0.12-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "3-33.0.12-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "3-33.0.12-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "3-33.0.12-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-33.0.12-B-default",
+          "testId": "B",
+          "inputModeId": "default",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-33.0.12-B-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-B-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-33.0.12-B-default/main",
+              "journeyId": "B",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-B-default/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m1/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-default/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-default/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-default/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m4/variant-1"
+                    }
+                  ]
+                },
+                {
+                  "id": "copy-dialog",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-B-default/main/copy-dialog/1",
+                      "subjectId": "a7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a7/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-default/main/copy-dialog/2",
+                      "subjectId": "a8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a8/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-default/main/copy-dialog/3",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-default/main/copy-dialog/4",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-default/main/copy-dialog/5",
+                      "subjectId": "m5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m5/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-default/main/copy-dialog/6",
+                      "subjectId": "m6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-33.0.12-B-default/check/1",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "3-33.0.12-B-default/main/move-dialog/1",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-33.0.12-B-keyboard",
+          "testId": "B",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "33.0.12",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-33.0.12-B-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-B-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-33.0.12-B-keyboard/main",
+              "journeyId": "B",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m1/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m4/variant-1"
+                    }
+                  ]
+                },
+                {
+                  "id": "copy-dialog",
+                  "operations": [
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/copy-dialog/1",
+                      "subjectId": "a7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a7/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/copy-dialog/2",
+                      "subjectId": "a8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a8/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/copy-dialog/3",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/copy-dialog/4",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/copy-dialog/5",
+                      "subjectId": "m5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m5/variant-1"
+                    },
+                    {
+                      "id": "3-33.0.12-B-keyboard/main/copy-dialog/6",
+                      "subjectId": "m6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-33.0.12-B-keyboard/check/1",
+              "methodId": "focus/restore@1",
+              "evaluationSubjectId": "move-dialog-return",
+              "atOperationId": "3-33.0.12-B-keyboard/main/move-dialog/4",
+              "targetOperationId": "3-33.0.12-B-keyboard/main/move-dialog/1",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-34.0.7-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-34.0.7-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-34.0.7-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-34.0.7-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "3-34.0.7-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-34.0.7-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-34.0.7-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-34.0.7-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-34.0.7-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "3-34.0.7-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "3-34.0.7-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "3-34.0.7-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-34.0.7-B-default",
+          "testId": "B",
+          "inputModeId": "default",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-34.0.7-B-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-B-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-34.0.7-B-default/main",
+              "journeyId": "B",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-B-default/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m1/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-default/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-default/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-default/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m4/variant-1"
+                    }
+                  ]
+                },
+                {
+                  "id": "copy-dialog",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-B-default/main/copy-dialog/1",
+                      "subjectId": "a7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a7/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-default/main/copy-dialog/2",
+                      "subjectId": "a8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a8/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-default/main/copy-dialog/3",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-default/main/copy-dialog/4",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-default/main/copy-dialog/5",
+                      "subjectId": "m5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m5/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-default/main/copy-dialog/6",
+                      "subjectId": "m6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-34.0.7-B-default/check/1",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "3-34.0.7-B-default/main/move-dialog/1",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-34.0.7-B-keyboard",
+          "testId": "B",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "34.0.7",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-34.0.7-B-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-B-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-34.0.7-B-keyboard/main",
+              "journeyId": "B",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m1/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m4/variant-1"
+                    }
+                  ]
+                },
+                {
+                  "id": "copy-dialog",
+                  "operations": [
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/copy-dialog/1",
+                      "subjectId": "a7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a7/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/copy-dialog/2",
+                      "subjectId": "a8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a8/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/copy-dialog/3",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/copy-dialog/4",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/copy-dialog/5",
+                      "subjectId": "m5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m5/variant-1"
+                    },
+                    {
+                      "id": "3-34.0.7-B-keyboard/main/copy-dialog/6",
+                      "subjectId": "m6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-34.0.7-B-keyboard/check/1",
+              "methodId": "focus/restore@1",
+              "evaluationSubjectId": "move-dialog-return",
+              "atOperationId": "3-34.0.7-B-keyboard/main/move-dialog/4",
+              "targetOperationId": "3-34.0.7-B-keyboard/main/move-dialog/1",
+              "result": {
+                "outcome": "passed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-35.0.4-A-default",
+          "testId": "A",
+          "inputModeId": "default",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-35.0.4-A-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-A-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-35.0.4-A-default/main",
+              "journeyId": "A",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b1/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b2/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b3/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b4/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b5/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b6/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b7/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b8/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b9/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/b10/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a1/variant-2"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a2/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a3/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a4/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a5/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-default/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-35.0.4-A-default/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "3-35.0.4-A-default/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-35.0.4-A-keyboard",
+          "testId": "A",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-35.0.4-A-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-A-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-35.0.4-A-keyboard/main",
+              "journeyId": "A",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "browse-actions",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/1",
+                      "subjectId": "b1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b1/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/2",
+                      "subjectId": "b2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b2/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/3",
+                      "subjectId": "b3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b3/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/4",
+                      "subjectId": "b4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b4/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/5",
+                      "subjectId": "b5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b5/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/6",
+                      "subjectId": "b6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b6/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/7",
+                      "subjectId": "b7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b7/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/8",
+                      "subjectId": "b8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b8/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/9",
+                      "subjectId": "b9",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b9/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/10",
+                      "subjectId": "b10",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/b10/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/11",
+                      "subjectId": "a1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a1/variant-2"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/12",
+                      "subjectId": "a2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a2/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/13",
+                      "subjectId": "a3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a3/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/14",
+                      "subjectId": "a4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a4/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/15",
+                      "subjectId": "a5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a5/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-A-keyboard/main/browse-actions/16",
+                      "subjectId": "a6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-35.0.4-A-keyboard/check/1",
+              "methodId": "axe/label@1",
+              "evaluationSubjectId": "selection-control",
+              "atOperationId": "3-35.0.4-A-keyboard/main/browse-actions/4",
+              "result": {
+                "outcome": "failed"
+              },
+              "evidence": []
+            },
+            {
+              "id": "3-35.0.4-A-keyboard/check/2",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "3-35.0.4-A-keyboard/main/browse-actions/11",
+              "result": {
+                "outcome": "passed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-35.0.4-B-default",
+          "testId": "B",
+          "inputModeId": "default",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-35.0.4-B-default/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-B-default/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-35.0.4-B-default/main",
+              "journeyId": "B",
+              "modality": "default",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-B-default/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m1/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-default/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-default/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-default/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m4/variant-1"
+                    }
+                  ]
+                },
+                {
+                  "id": "copy-dialog",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-B-default/main/copy-dialog/1",
+                      "subjectId": "a7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a7/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-default/main/copy-dialog/2",
+                      "subjectId": "a8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/a8/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-default/main/copy-dialog/3",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m2/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-default/main/copy-dialog/4",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m3/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-default/main/copy-dialog/5",
+                      "subjectId": "m5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m5/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-default/main/copy-dialog/6",
+                      "subjectId": "m6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/m6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-35.0.4-B-default/check/1",
+              "methodId": "axe/button-name@1",
+              "evaluationSubjectId": "file-action-control",
+              "atOperationId": "3-35.0.4-B-default/main/move-dialog/1",
+              "result": {
+                "outcome": "passed"
+              },
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "3-35.0.4-B-keyboard",
+          "testId": "B",
+          "inputModeId": "keyboard",
+          "environment": {
+            "release": "35.0.4",
+            "touchpoint": "web",
+            "browser": "chromium",
+            "fixtureRevision": "mock-1"
+          },
+          "modelRevision": "mock-model-3",
+          "status": "completed",
+          "segments": [
+            {
+              "id": "3-35.0.4-B-keyboard/setup",
+              "journeyId": "setup",
+              "touchpointId": "web",
+              "modality": "default",
+              "resolver": {
+                "id": "scenario",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "setup",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-B-keyboard/setup/1",
+                      "subjectId": "s1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "default/s1/variant-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3-35.0.4-B-keyboard/main",
+              "journeyId": "B",
+              "modality": "keyboard",
+              "touchpointId": "web",
+              "resolver": {
+                "id": "dialog-paths",
+                "revision": "mock-1"
+              },
+              "paths": [
+                {
+                  "id": "move-dialog",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/move-dialog/1",
+                      "subjectId": "m1",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m1/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/move-dialog/2",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/move-dialog/3",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/move-dialog/4",
+                      "subjectId": "m4",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m4/variant-1"
+                    }
+                  ]
+                },
+                {
+                  "id": "copy-dialog",
+                  "operations": [
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/copy-dialog/1",
+                      "subjectId": "a7",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a7/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/copy-dialog/2",
+                      "subjectId": "a8",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/a8/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/copy-dialog/3",
+                      "subjectId": "m2",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m2/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/copy-dialog/4",
+                      "subjectId": "m3",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m3/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/copy-dialog/5",
+                      "subjectId": "m5",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m5/variant-1"
+                    },
+                    {
+                      "id": "3-35.0.4-B-keyboard/main/copy-dialog/6",
+                      "subjectId": "m6",
+                      "kind": "interaction",
+                      "status": "completed",
+                      "materialisationId": "keyboard/m6/variant-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "3-35.0.4-B-keyboard/check/1",
+              "methodId": "focus/restore@1",
+              "evaluationSubjectId": "move-dialog-return",
+              "atOperationId": "3-35.0.4-B-keyboard/main/move-dialog/4",
+              "targetOperationId": "3-35.0.4-B-keyboard/main/move-dialog/1",
+              "result": {
+                "outcome": "passed"
+              },
+              "evidence": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

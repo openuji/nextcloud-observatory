@@ -1,0 +1,36 @@
+# Canonical synthetic model subjects for this first, explicitly mock-backed dataset.
+revision: nextcloud-experiences-mock-1
+experiences:
+  - id: browse
+    label: Browse files and folders
+    subjects:
+      - urn:nextcloud:mock:b1
+      - urn:nextcloud:mock:b2
+      - urn:nextcloud:mock:b3
+      - urn:nextcloud:mock:b4
+      - urn:nextcloud:mock:b5
+      - urn:nextcloud:mock:b6
+      - urn:nextcloud:mock:b7
+      - urn:nextcloud:mock:b8
+      - urn:nextcloud:mock:b9
+      - urn:nextcloud:mock:b10
+  - id: actions
+    label: Access file actions
+    subjects:
+      - urn:nextcloud:mock:a1
+      - urn:nextcloud:mock:a2
+      - urn:nextcloud:mock:a3
+      - urn:nextcloud:mock:a4
+      - urn:nextcloud:mock:a5
+      - urn:nextcloud:mock:a6
+      - urn:nextcloud:mock:a7
+      - urn:nextcloud:mock:a8
+  - id: move-copy
+    label: Move and copy files
+    subjects:
+      - urn:nextcloud:mock:m1
+      - urn:nextcloud:mock:m2
+      - urn:nextcloud:mock:m3
+      - urn:nextcloud:mock:m4
+      - urn:nextcloud:mock:m5
+      - urn:nextcloud:mock:m6

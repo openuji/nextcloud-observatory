@@ -1,0 +1,157 @@
+{
+  "coverageHistory": [
+    {
+      "cycleId": "cycle-1",
+      "evaluatedInteractions": 16,
+      "evaluatedExperiences": 2,
+      "executions": 6,
+      "completedExecutions": 6,
+      "findings": 2,
+      "findingIds": [
+        "F1",
+        "F2"
+      ],
+      "axeViolationOccurrences": 9,
+      "focusRestoration": {
+        "passed": 0,
+        "verified": 0
+      }
+    },
+    {
+      "cycleId": "cycle-2",
+      "evaluatedInteractions": 20,
+      "evaluatedExperiences": 3,
+      "executions": 12,
+      "completedExecutions": 12,
+      "findings": 3,
+      "findingIds": [
+        "F1",
+        "F2",
+        "F3"
+      ],
+      "axeViolationOccurrences": 12,
+      "focusRestoration": {
+        "passed": 1,
+        "verified": 3
+      }
+    },
+    {
+      "cycleId": "cycle-3",
+      "evaluatedInteractions": 24,
+      "evaluatedExperiences": 3,
+      "executions": 12,
+      "completedExecutions": 12,
+      "findings": 3,
+      "findingIds": [
+        "F1",
+        "F2",
+        "F3"
+      ],
+      "axeViolationOccurrences": 10,
+      "focusRestoration": {
+        "passed": 2,
+        "verified": 3
+      }
+    }
+  ],
+  "latest": {
+    "evaluatedInteractions": 24,
+    "evaluatedExperiences": 3,
+    "executions": 12,
+    "completedExecutions": 12,
+    "findings": 3,
+    "findingIds": [
+      "F1",
+      "F2",
+      "F3"
+    ],
+    "axeViolationOccurrences": 10,
+    "focusRestoration": {
+      "passed": 2,
+      "verified": 3
+    },
+    "findingsWithLinkedTickets": 2,
+    "byRelease": {
+      "33.0.12": {
+        "evaluatedInteractions": 24,
+        "evaluatedExperiences": 3,
+        "executions": 4,
+        "completedExecutions": 4,
+        "findings": 3,
+        "findingIds": [
+          "F1",
+          "F2",
+          "F3"
+        ],
+        "axeViolationOccurrences": 4,
+        "focusRestoration": {
+          "passed": 0,
+          "verified": 1
+        }
+      },
+      "34.0.7": {
+        "evaluatedInteractions": 24,
+        "evaluatedExperiences": 3,
+        "executions": 4,
+        "completedExecutions": 4,
+        "findings": 2,
+        "findingIds": [
+          "F1",
+          "F2"
+        ],
+        "axeViolationOccurrences": 4,
+        "focusRestoration": {
+          "passed": 1,
+          "verified": 1
+        }
+      },
+      "35.0.4": {
+        "evaluatedInteractions": 24,
+        "evaluatedExperiences": 3,
+        "executions": 4,
+        "completedExecutions": 4,
+        "findings": 1,
+        "findingIds": [
+          "F1"
+        ],
+        "axeViolationOccurrences": 2,
+        "focusRestoration": {
+          "passed": 1,
+          "verified": 1
+        }
+      }
+    },
+    "experienceMatrix": {
+      "browse": {
+        "33.0.12": [
+          "F1"
+        ],
+        "34.0.7": [
+          "F1"
+        ],
+        "35.0.4": [
+          "F1"
+        ]
+      },
+      "actions": {
+        "33.0.12": [
+          "F2"
+        ],
+        "34.0.7": [
+          "F2"
+        ],
+        "35.0.4": []
+      },
+      "move-copy": {
+        "33.0.12": [
+          "F2",
+          "F3"
+        ],
+        "34.0.7": [
+          "F2"
+        ],
+        "35.0.4": []
+      }
+    }
+  }
+}

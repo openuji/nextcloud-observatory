@@ -1,0 +1,106 @@
+# Statistics data generation
+
+This package implements the three projections in [`stats.mvp.md`](../../stats.mvp.md): the experience matrix, findings list, and finding detail. It publishes JSON for later rendering. All included evaluation facts, methods, tickets, and evidence are synthetic; they are not claims about Nextcloud defects.
+
+## Run
+
+From the repository root, using Node 22.23.5 and pnpm 11.25.0:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm mock
+pnpm stats:mock
+pnpm check:stats
+pnpm test:stats
+```
+
+`pnpm mock` generates normalized input at `.data/mock/evaluations.json`. `pnpm stats:mock` regenerates that input and publishes the latest completed release cycle at the fixed reporting time `2026-12-14T09:00:00Z`. Neither command starts a browser, executes evaluations, contacts a service, or uses the system clock. Generated files are ignored by Git.
+
+Root `pnpm test` also runs the existing web unit tests. Statistics tests use Node's built-in test runner, with literal expectations independent of the generator.
+
+To report on other local inputs:
+
+```sh
+pnpm stats --input .data/mock/evaluations.json \
+  --experiences observatories/nextcloud/experiences.yaml \
+  --issues packages/statistics/test/fixtures/issues.yaml \
+  --snapshots packages/statistics/test/fixtures/issue-snapshots.json \
+  --cycle cycle-2 --as-of 2026-12-14T09:00:00Z \
+  --issue-as-of 2026-12-10T20:00:00Z \
+  --out .data/reports/historical-nextcloud
+```
+
+`--as-of` is mandatory. The default population is `release`; default scope is desktop/web/chromium/desktop. `--product`, `--population`, `--platform`, `--touchpoint`, `--browser`, and `--device` select other explicitly recorded scope. `--help` lists the options. Issue-as-of defaults to report-as-of and cannot exceed it.
+
+## API and inputs
+
+```ts
+import { generate, publish } from "@nextcloud-observatory/statistics";
+
+const dataset = generate(
+  { evaluations, experiences, issues, snapshots },
+  {
+    productId: "nextcloud",
+    population: "release",
+    asOf: "2026-12-14T09:00:00Z",
+  },
+);
+await publish(dataset, { outDir: ".data/reports/nextcloud" });
+```
+
+`generate` is synchronous and pure. It validates and copies its inputs. `publish` validates cross-projection integrity before writing. The exported TypeScript contracts are defined in `src/schema.ts` and `src/types.ts`; runtime schemas live beside the input types.
+
+The normalized input has `schemaVersion: 2`, independent of the published JSON's `schemaVersion: 1`. There is no migration system or production reader for the original schema. The original source-mock files remain unchanged; `test/fixtures/legacy-reader.mjs` supplies explicit synthetic facts only for regression tests. The new mock generator does not read the original format.
+
+The normalized records contain:
+
+- Product, exact ordered releases, methods, canonical subjects with source document/revision/IDs, and optional explicit subject aliases.
+- Cycles with population, exact environment scope, explicit start/completion times, planned slots, expected operations/checks, and actual executions.
+- Source-qualified execution/segment/path/operation/attempt/check/observation IDs. Path operation arrays preserve trace order. A planned operation and its actual occurrences have separate identities linked by `planId`.
+- Checks describing semantic roles, applicability, checkpoint/target operations, and optional intended modalities. Runtime axe node observations may reference a planned `scanId` without inventing a per-node planned check.
+- Actual observations with their outcomes, relevant operation/attempt roles, checkpoint, targets, optional observation time, and evidence. Actual modalities come only from recorded operations/attempts; input-mode names are not modalities.
+
+Planned `intendedModalities` can associate a **missing or not-executed verification** with its intended semantic obligation. They never fill in unknown actual modality or correlate an actual failure. A verification reference contains either an actual observation reference or the explicit planned check/operations and gap reason. No synthetic observation is created for missing execution or verification.
+
+Experience definitions are first-class Nextcloud Observatory data in `observatories/nextcloud/experiences.yaml`. The package does not contain its taxonomy. Membership uses exact canonical subject references; composites expand only through explicit `members`. Attribution applies to the actual manifestation's operations; focus uses its invoking/return roles. It never inherits every experience visited by the path or by another manifestation of the finding.
+
+Real maintained issue associations belong in `observatories/nextcloud/issues.yaml`, currently empty. Mock associations/snapshots remain under test fixtures. Each issue's latest snapshot at or before issue-as-of is independent of evaluation outcomes. Missing snapshots mean unknown ticket status.
+
+## Identity and interpretation
+
+Correlation algorithm v1 uses canonical, sorted-key JSON and SHA-256 finding IDs (`f-` plus the full hexadecimal digest of the candidate-key string). Focus keys contain product, requirement, invoking/returning topology, optional entry/context, and the role-qualified actual modality pair. Axe keys contain product, requirement, rule, stable affected semantic control, and explicit semantic context. Method revision, resolver, release, concrete file, path, and materialisation do not independently split findings. The baseline uses three literal reviewed key-to-ID aliases, F1/F2/F3. No finding definition is needed for discovery.
+
+Semantic finding identity, actual observation identity, and verification state are separate. Repeated ingestion deduplicates immutable IDs; distinct observations with identical messages remain distinct. A shared semantic obligation supports correlation, not a claim of identical implementation root cause. Unknown required semantics/modality retain uncorrelated failures and provenance in manifest diagnostics.
+
+Only verified failures create findings. Passes, unverifiable outcomes, and known planned gaps attach to an existing semantic finding's evidence. Scan completion without explicit target/rule evaluation never becomes passing evidence for that target. Primary failures remain visible when fallback or retry attempts pass. Materialisation references are optional execution evidence only.
+
+The matrix uses current-cycle failures, while the list retains historically known findings. Counts are distinct ID-set lengths. Historical failure counts never enter current summary counts. Summary dates are cycle completion times; actual observation times appear only when supplied. No aggregate finding status, lifecycle, inferred fix, score, or comparison variant is produced.
+
+Completeness is measured against the explicit plan:
+
+- `evaluated`: intended operations and applicable checks/scan scopes have usable verification.
+- `partial`: usable evidence exists, but planned scope, verification, identity, or attribution has a gap. Counts are lower bounds.
+- `not-evaluated`: no usable verification in that scope; `findingCount` is `null`, never a clean zero. Reasons distinguish not planned and no applicable checks.
+
+An evaluated zero means no failure was observed in the planned scope, not accessibility conformance. Journey counts use distinct configured items actually exercised, excluding setup. Experience counts overlap and are not additive globally.
+
+## Local dataset
+
+```text
+.data/reports/nextcloud/
+  index.json
+  experiences.json
+  findings/index.json
+  findings/<id>.json
+  evidence/...                # only referenced, supplied synthetic text/JSON
+```
+
+List and detail reuse the same summary. Detail contains actual observations, ordered paths, failing reproduction-path references, current verification, per-cycle/per-release history, and issue snapshots. Checkpoint, target, invoking, and return references retain their execution context. Empty verification sets are not passes. Missing media or absent evidence assets are explicitly unavailable.
+
+Publication uses a temporary sibling directory, writes all files and the final manifest, checks staged contents, then replaces the destination with rollback of an unsuccessful promotion. The previous directory is only a temporary backup and is removed after success. There is no persistent revision store or directory-pointer infrastructure. The manifest's deterministic publication revision is a content identifier. Run this local publisher with one writer and consume the dataset after it completes; concurrent serving and production atomic publication are out of scope. Nonempty unrelated destination directories are not replaced.
+
+## Future adapter boundary
+
+The core has no journey-mesh imports. A future adapter must supply verified actual modality and attempt/fallback links, source-qualified semantic topology, planned scope, stable axe target/occurrence identity, verified versus unverifiable outcomes, and real timestamps/evidence only when recorded. Unknown facts must stay unknown. Default input-mode labels, selectors/messages, absent violations, successful execution, and ticket closure cannot substitute for these facts.
+
+The MVP intentionally omits real evaluations/jobs, live issue fetching, frontend integration, coverage dashboards, lifecycle classification, persistent storage, and production publication. These remain separate tasks.

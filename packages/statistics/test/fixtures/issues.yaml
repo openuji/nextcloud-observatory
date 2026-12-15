@@ -1,0 +1,6 @@
+revision: synthetic-issues-1
+associations:
+  - findingId: F1
+    url: https://example.invalid/issues/101
+  - findingId: F3
+    url: https://example.invalid/issues/102
