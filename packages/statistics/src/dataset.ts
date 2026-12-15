@@ -1,13 +1,13 @@
 import { canonical, digest, unique } from "./canonical.js";
-import type { FindingCatalogue } from "./findings.js";
-import type { PreparedInput } from "./normalize.js";
-import type { CollectedEvidence } from "./observations.js";
 import { incompleteDiagnosticCodes } from "./observations.js";
 import type { SelectedEvaluation } from "./selection.js";
+import type { Method } from "./schema.js";
 import type {
   Diagnostic,
   Evidence,
   ExperienceRow,
+  FindingDetail,
+  FindingSummary,
   ReportDataset,
 } from "./types.js";
 
@@ -15,11 +15,18 @@ const diagnosticOrder = (a: Diagnostic, b: Diagnostic) =>
   canonical(a).localeCompare(canonical(b), "en");
 
 export function assembleDataset(
-  data: PreparedInput,
+  metadata: {
+    readonly synthetic: boolean;
+    readonly sourceRevision: string;
+    readonly mappingRevision: string;
+    readonly issueRevision: string;
+    readonly methods: readonly Pick<Method, "id" | "version">[];
+  },
   selection: SelectedEvaluation,
-  evidence: CollectedEvidence,
-  findings: FindingCatalogue,
+  diagnostics: readonly Diagnostic[],
   experiences: readonly ExperienceRow[],
+  summaries: readonly FindingSummary[],
+  details: Readonly<Record<string, FindingDetail>>,
 ): ReportDataset {
   const incomplete =
     experiences.some((experience) =>
@@ -27,7 +34,7 @@ export function assembleDataset(
         (cell) => cell.availability !== "evaluated",
       ),
     ) ||
-    evidence.diagnostics.some((diagnostic) =>
+    diagnostics.some((diagnostic) =>
       incompleteDiagnosticCodes.has(diagnostic.code),
     );
   const envelope = {
@@ -39,7 +46,7 @@ export function assembleDataset(
     manifest: {
       ...envelope,
       productId: selection.productId,
-      synthetic: data.evaluations.synthetic,
+      synthetic: metadata.synthetic,
       population: selection.population,
       scope: selection.scope,
       releaseIds: selection.releaseIds,
@@ -47,11 +54,11 @@ export function assembleDataset(
       asOf: selection.asOf,
       issueAsOf: selection.issueAsOf,
       revisions: {
-        source: data.evaluations.sourceRevision,
-        mapping: data.experiences.revision,
-        issues: data.issues.revision,
+        source: metadata.sourceRevision,
+        mapping: metadata.mappingRevision,
+        issues: metadata.issueRevision,
         correlation: 1,
-        methods: data.evaluations.methods.map(({ id, version }) => ({
+        methods: metadata.methods.map(({ id, version }) => ({
           id,
           version,
         })),
@@ -61,15 +68,15 @@ export function assembleDataset(
         findings: "findings/index.json",
       },
       incomplete,
-      diagnostics: [...evidence.diagnostics].sort(diagnosticOrder),
+      diagnostics: [...diagnostics].sort(diagnosticOrder),
     },
     experiences: {
       ...envelope,
       releaseIds: selection.releaseIds,
       experiences: [...experiences],
     },
-    findings: { ...envelope, incomplete, findings: [...findings.summaries] },
-    details: { ...findings.details },
+    findings: { ...envelope, incomplete, findings: [...summaries] },
+    details: { ...details },
     evidence: [],
   };
 }

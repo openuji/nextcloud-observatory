@@ -1,12 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generate } from "../dist/index.js";
-import { prepare, actualCheckOperations } from "../dist/normalize.js";
-import { selectEvaluation } from "../dist/selection.js";
-import { collectEvidence } from "../dist/observations.js";
-import { buildFindings } from "../dist/findings.js";
-import { buildExperiences } from "../dist/experiences.js";
+import {
+  normalizeEvaluation,
+  resolveExperienceMembership,
+  actualCheckOperations,
+} from "../dist/normalize.js";
+import { selectEvaluation, selectedFacts } from "../dist/selection.js";
+import { resolveObservations } from "../dist/observations.js";
+import { actualVerifications, plannedVerificationGaps } from "../dist/verification.js";
+import {
+  identifyFindings,
+  projectFindingSummaries,
+  projectFindingDetails,
+} from "../dist/findings.js";
+import {
+  experienceFindingMemberships,
+  experienceAvailability,
+  experienceJourneys,
+  projectExperiences,
+} from "../dist/experiences.js";
 import { finalizeDataset, resolveDatasetEvidence } from "../dist/dataset.js";
+import { makeCorrelation } from "./fixtures/correlation.mjs";
 import {
   baselineInputs,
   correlationInputs,
@@ -23,6 +38,28 @@ function freezeFacts(value, visited = new WeakSet()) {
     value instanceof Map ? [...value.values()] : Object.values(value);
   for (const child of children) freezeFacts(child, visited);
   return Object.freeze(value);
+}
+
+// Test boundary only: no issue inputs or published projections are needed.
+function resolveFacts({ evaluations, experiences }, requested = {}) {
+  const evaluation = freezeFacts(normalizeEvaluation(evaluations));
+  const membership = freezeFacts(
+    resolveExperienceMembership(experiences, evaluation.subjects),
+  );
+  const selected = freezeFacts(
+    selectEvaluation(evaluation.evaluations, { ...selection, ...requested }),
+  );
+  const facts = freezeFacts(selectedFacts(selected));
+  const provenance = { operations: facts.operations, paths: facts.paths };
+  const resolved = freezeFacts(resolveObservations(
+    facts.executions, provenance, evaluation.methods, membership.experienceIds, selected,
+  ));
+  const planned = freezeFacts(plannedVerificationGaps(
+    facts.plans, facts.executions, resolved.observations,
+    { ...provenance, operationsByExecutionPlan: facts.operationsByExecutionPlan },
+    evaluation.methods, membership.experienceIds, selected.productId,
+  ));
+  return { evaluation, membership, selected, facts, resolved, planned };
 }
 
 test("frozen source facts retain the original baseline and correlation content revisions", () => {
@@ -49,16 +86,34 @@ test("frozen source facts retain the original baseline and correlation content r
 });
 
 test("finding and matrix projections consume frozen resolved facts without changing their collections", () => {
-  const prepared = freezeFacts(prepare(correlationInputs()));
-  const selected = freezeFacts(selectEvaluation(prepared, selection));
-  const evidence = freezeFacts(
-    collectEvidence(prepared, selected.cycles, selected),
+  const { evaluation, membership, selected, facts, resolved, planned } = resolveFacts(
+    freezeFacts(correlationInputs()),
   );
-  const findings = freezeFacts(buildFindings(prepared, evidence, selected));
-  const rows = buildExperiences(prepared, evidence, selected, findings);
-  assert.equal(findings.summaries.length, 1);
-  assert.equal(findings.summaries[0].failureObservationCount, 6);
-  assert.equal(evidence.records.length, 12);
+  const findings = freezeFacts(identifyFindings(resolved.observations, evaluation.aliasKeys));
+  const current = resolved.observations.filter(
+    ({ record }) => record.cycleId === selected.current.id,
+  );
+  const memberships = experienceFindingMemberships(current, findings.identities);
+  const availability = experienceAvailability(
+    facts.current, current, [...resolved.diagnostics, ...planned.diagnostics],
+    membership, evaluation.methods, selected.releaseIds,
+  );
+  const journeys = experienceJourneys(
+    facts.current.operations, facts.current.slots,
+    evaluation.methods, membership.experienceIds,
+  );
+  const rows = projectExperiences(
+    membership.catalogue.experiences, selected.releaseIds,
+    memberships, availability, journeys,
+  );
+  // The matrix already exists; summaries and details have not been constructed.
+  const summaries = projectFindingSummaries(
+    findings.groups, selected, new Map(),
+    { methods: evaluation.methods, subjects: evaluation.subjects.subjects },
+  );
+  assert.equal(summaries.length, 1);
+  assert.equal(summaries[0].failureObservationCount, 6);
+  assert.equal(resolved.observations.length, 12);
   assert.deepEqual(
     rows.map((row) => row.journeyCount),
     [4, 4],
@@ -87,11 +142,13 @@ test("planned joins leave repeated operation occurrences unresolved and retain e
     path.operations.push(duplicate);
     execution.observations = [];
 
-    const prepared = prepare(inputs);
-    const check = prepared.slots.get(execution.slotId).checks[0];
+    const { facts } = resolveFacts(inputs);
+    const check = facts.plans.find(
+      ({ slot }) => slot.id === execution.slotId,
+    ).slot.checks[0];
     const actual = actualCheckOperations(
       check,
-      prepared.operationsByExecutionPlan.get(execution.id),
+      facts.operationsByExecutionPlan.get(execution.id),
     );
     assert.equal(
       actual.roleOperationIds[repeatedIndex === 0 ? "invoking" : "returning"],
@@ -184,4 +241,168 @@ test("evidence finalization resolves diagnostic-only references without mutating
     reason: `Evidence asset was not supplied: ${supplied.href}`,
   });
   assert.equal(supplied.availability, "available");
+});
+
+test("finding summaries run independently and details reuse each summary exactly", () => {
+  const { evaluation, selected, facts, resolved, planned } = resolveFacts(correlationInputs());
+  const { groups } = freezeFacts(identifyFindings(resolved.observations, evaluation.aliasKeys));
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].observations.length, 12);
+  assert.equal(groups[0].failures.length, 6);
+  const definitions = { methods: evaluation.methods, subjects: evaluation.subjects.subjects };
+  const summaries = freezeFacts(projectFindingSummaries(groups, selected, new Map(), definitions));
+  assert.equal(summaries[0].failureObservationCount, 6);
+  assert.deepEqual(summaries[0].affectedReleases, ["33.0.12", "34.0.7"]);
+  const actual = actualVerifications(resolved.observations, facts.checks);
+  const details = projectFindingDetails(
+    groups, summaries, [...actual, ...planned.gaps], facts.paths, new Map(), selected, definitions,
+  );
+  assert.strictEqual(details[summaries[0].id].summary, summaries[0]);
+  assert.deepEqual(details[summaries[0].id].verification.map(({ results }) => [
+    results.failed.length, results.passed.length,
+  ]), [[4, 0], [2, 2], [0, 4]]);
+  assert.ok(details[summaries[0].id].observations.every((record) => !("candidate" in record)));
+});
+
+test("actual results and planned gaps keep distinct provenance before finding projection", () => {
+  const inputs = correlationInputs();
+  const removed = inputs.evaluations.cycles[0].executions.shift();
+  const reached = inputs.evaluations.cycles[0].executions[0];
+  const missingResult = reached.observations.pop();
+  const { evaluation, facts, resolved, planned } = resolveFacts(inputs);
+  assert.equal(resolved.observations.length, 10);
+  assert.equal(actualVerifications(resolved.observations, facts.checks).length, 10);
+  assert.equal(planned.gaps.length, 2);
+  const missingExecution = planned.gaps.find(({ ref }) => ref.executionId === null);
+  assert.equal(missingExecution.outcome, "not-executed");
+  assert.equal(missingExecution.ref.slotId, removed.slotId);
+  assert.deepEqual(missingExecution.ref.operationIds, []);
+  assert.deepEqual(missingExecution.ref.pathIds, []);
+  const reachedGap = planned.gaps.find(({ ref }) => ref.executionId === reached.id);
+  assert.equal(reachedGap.outcome, "missing-result");
+  assert.equal(reachedGap.ref.checkId, missingResult.checkId);
+  assert.equal(reachedGap.ref.plannedCheck.id, missingResult.checkId);
+  assert.ok(reachedGap.ref.pathIds.length);
+  assert.ok(planned.gaps.every(({ ref }) => ref.observationId === undefined));
+  assert.deepEqual(planned.diagnostics.map(({ code }) => code).sort(), [
+    "missing-execution", "missing-result",
+  ]);
+  const { groups } = identifyFindings(resolved.observations, evaluation.aliasKeys);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].observations.length, 10);
+});
+
+test("unknown actual modality stays an actual failure without a finding membership or invented gap", () => {
+  const inputs = correlationInputs();
+  for (const execution of inputs.evaluations.cycles[0].executions)
+    for (const operation of execution.segments[0].paths[0].operations) {
+      delete operation.modalityId;
+      for (const attempt of operation.attempts) delete attempt.modalityId;
+    }
+  const { evaluation, membership, selected, facts, resolved, planned } = resolveFacts(inputs);
+  assert.equal(resolved.observations.filter(({ record }) => record.outcome === "failed").length, 6);
+  assert.ok(resolved.observations.every(({ candidate }) => candidate === undefined));
+  const actual = actualVerifications(resolved.observations, facts.checks);
+  assert.equal(actual.length, 12);
+  assert.equal(actual.filter(({ outcome }) => outcome === "failed").length, 6);
+  assert.ok(actual.every(({ key, ref }) => key === undefined && ref.observationId));
+  assert.deepEqual(planned.gaps, []);
+  const findings = identifyFindings(resolved.observations, evaluation.aliasKeys);
+  assert.deepEqual(findings.groups, []);
+  const memberships = experienceFindingMemberships(resolved.observations, findings.identities);
+  assert.equal(memberships.size, 0);
+  const availability = experienceAvailability(
+    facts.current, resolved.observations, resolved.diagnostics,
+    membership, evaluation.methods, selected.releaseIds,
+  );
+  assert.deepEqual(availability.get("actions").get("33.0.12"), {
+    availability: "partial", reasons: ["uncorrelated-failure"],
+  });
+  assert.deepEqual(availability.get("actions").get("35.0.4"), {
+    availability: "evaluated", reasons: [],
+  });
+});
+
+test("historical identities remain available while only current manifestations enter matrix membership", () => {
+  const inputs = correlationInputs(makeCorrelation({ subsequent: true }));
+  // On 34, only failures have the invoking role in scope. Passing evidence and
+  // historical failures still visit both experiences, but cannot supply membership.
+  const cycle = inputs.evaluations.cycles[1];
+  for (const execution of cycle.executions) {
+    if (execution.releaseId !== "34.0.7" || execution.observations[0].outcome !== "failed")
+      continue;
+    for (const operation of execution.segments[0].paths[0].operations)
+      operation.inScope = operation.subjectId.endsWith("open-settings");
+    for (const operation of cycle.slots.find((slot) => slot.id === execution.slotId).operations)
+      operation.inScope = operation.subjectId.endsWith("open-settings");
+  }
+  const { evaluation, selected, resolved } = resolveFacts(inputs);
+  const findings = identifyFindings(resolved.observations, evaluation.aliasKeys);
+  assert.equal(findings.groups.length, 1);
+  assert.equal(findings.groups[0].observations.length, 24);
+  const current = resolved.observations.filter(
+    ({ record }) => record.cycleId === selected.current.id,
+  );
+  const memberships = experienceFindingMemberships(current, findings.identities);
+  assert.deepEqual(memberships.get("actions").get("33.0.12"), [findings.groups[0].id]);
+  assert.deepEqual(memberships.get("details").get("33.0.12"), [findings.groups[0].id]);
+  assert.deepEqual(memberships.get("actions").get("34.0.7"), [findings.groups[0].id]);
+  assert.equal(memberships.get("details").has("34.0.7"), false);
+  assert.equal(memberships.get("actions").has("35.0.4"), false);
+  const passing = current.map(({ record, candidate }) => ({
+    candidate, record: { ...record, outcome: "passed" },
+  }));
+  assert.equal(experienceFindingMemberships(passing, findings.identities).size, 0);
+  assert.equal(findings.identities.size, 1);
+});
+
+test("identity grouping rejects colliding aliases before rendering any finding document", () => {
+  const inputs = correlationInputs();
+  const returning = inputs.evaluations.cycles[0].executions[0].segments[0].paths[0].operations[1];
+  returning.modalityId = "touch";
+  returning.attempts[0].modalityId = "touch";
+  const { resolved } = resolveFacts(inputs);
+  const { groups } = identifyFindings(resolved.observations, new Map());
+  assert.equal(groups.length, 2);
+  assert.throws(() => identifyFindings(resolved.observations, new Map([
+    [groups[0].candidate.key, groups[1].id],
+  ])), /Finding ID collision/);
+  assert.throws(() => identifyFindings(resolved.observations, new Map([
+    [groups[0].candidate.key, "constructor"],
+  ])), /Finding ID collision/);
+  const passed = resolved.observations.filter(({ record }) => record.outcome === "passed");
+  assert.deepEqual(identifyFindings(passed, new Map()).groups, []);
+});
+
+test("normalization validates references and immutable identities outside the selected history", () => {
+  const inputs = correlationInputs(makeCorrelation({ subsequent: true }));
+  inputs.evaluations.cycles[1].executions[0].observations[0].operationIds.push("mock:absent");
+  assert.throws(
+    () => resolveFacts(inputs, { cycleId: "correlation-1" }),
+    /Dangling observation operation/,
+  );
+  const conflict = correlationInputs(makeCorrelation({ subsequent: true }));
+  conflict.evaluations.cycles[1].executions[0].id = conflict.evaluations.cycles[0].executions[0].id;
+  assert.throws(
+    () => resolveFacts(conflict, { cycleId: "correlation-1" }),
+    /Conflicting immutable identity/,
+  );
+});
+
+test("an uncorrelated planned gap retains its obligation without creating an observation or finding", () => {
+  const inputs = correlationInputs();
+  const execution = inputs.evaluations.cycles[0].executions.shift();
+  const slot = inputs.evaluations.cycles[0].slots.find((slot) => slot.id === execution.slotId);
+  delete slot.checks[0].intendedModalities;
+  const { evaluation, resolved, planned } = resolveFacts(inputs);
+  assert.equal(resolved.observations.length, 11);
+  assert.equal(planned.gaps.length, 1);
+  assert.equal(planned.gaps[0].key, undefined);
+  assert.equal(planned.gaps[0].outcome, "not-executed");
+  assert.equal(planned.gaps[0].ref.observationId, undefined);
+  assert.equal(planned.gaps[0].ref.plannedCheck.id, slot.checks[0].id);
+  assert.equal(planned.gaps[0].ref.executionId, null);
+  const { groups } = identifyFindings(resolved.observations, evaluation.aliasKeys);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].failures.length, 5);
 });

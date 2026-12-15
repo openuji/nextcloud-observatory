@@ -1,15 +1,13 @@
 import { unique } from "./canonical.js";
 import { usableOutcomes } from "./normalize.js";
-import type { PreparedInput } from "./normalize.js";
-import type { CollectedEvidence } from "./observations.js";
+import type { ExperienceLookup, ExperienceMembership } from "./normalize.js";
+import type { ResolvedObservation } from "./observations.js";
 import { incompleteDiagnosticCodes } from "./observations.js";
-import type { FindingCatalogue } from "./findings.js";
-import type { SelectedEvaluation } from "./selection.js";
-import type { Check, Slot } from "./schema.js";
+import type { CurrentCycleFacts } from "./selection.js";
+import type { Check, ExperienceCatalogue, Method, Slot } from "./schema.js";
 import type {
   Cell,
   Diagnostic,
-  ObservationRecord,
   OperationContext,
 } from "./types.js";
 
@@ -18,6 +16,8 @@ interface PlannedScope {
   readonly operations: Readonly<Slot["operations"]>;
   readonly checks: readonly Check[];
 }
+type ExperienceCells<Value> = ReadonlyMap<string, ReadonlyMap<string, Value>>;
+type CellAvailability = Pick<Cell, "availability" | "reasons">;
 
 /** Keep the two cell axes separate; IDs may contain any delimiter. */
 function groupByExperienceAndRelease<
@@ -35,16 +35,14 @@ function groupByExperienceAndRelease<
   );
 }
 
-function findingMembershipsByCell(
-  records: readonly ObservationRecord[],
-  keys: ReadonlyMap<string, string>,
-  idsByCandidateKey: FindingCatalogue["idsByCandidateKey"],
-) {
-  const memberships = records
-    .filter((record) => record.outcome === "failed")
-    .flatMap((record) => {
-      const key = keys.get(record.id);
-      const findingId = key ? idsByCandidateKey.get(key) : undefined;
+export function experienceFindingMemberships(
+  observations: readonly ResolvedObservation[],
+  identities: ReadonlyMap<string, string>,
+): ExperienceCells<readonly string[]> {
+  const memberships = observations
+    .filter(({ record }) => record.outcome === "failed")
+    .flatMap(({ record, candidate }) => {
+      const findingId = candidate ? identities.get(candidate.key) : undefined;
       return findingId
         ? record.experienceIds.map((experienceId) => ({
             experienceId,
@@ -53,10 +51,21 @@ function findingMembershipsByCell(
           }))
         : [];
     });
-  return groupByExperienceAndRelease(memberships);
+  return new Map(
+    [...groupByExperienceAndRelease(memberships)].map(([experienceId, releases]) => [
+      experienceId,
+      new Map([...releases].map(([releaseId, associated]) => [
+        releaseId, unique(associated.map(({ findingId }) => findingId)),
+      ])),
+    ]),
+  );
 }
 
-function plannedScopesByCell(data: PreparedInput, slots: readonly Slot[]) {
+function plannedScopesByCell(
+  slots: readonly Slot[],
+  methods: ReadonlyMap<string, Method>,
+  experienceIds: ExperienceLookup,
+) {
   const memberships = slots.flatMap((slot) => {
     const operationsById = new Map(
       slot.operations.map((operation) => [operation.id, operation]),
@@ -64,12 +73,11 @@ function plannedScopesByCell(data: PreparedInput, slots: readonly Slot[]) {
     const operations = slot.operations
       .filter((operation) => operation.inScope)
       .flatMap((operation) =>
-        data
-          .experienceIds([operation.subjectId])
+        experienceIds([operation.subjectId])
           .map((experienceId) => ({ experienceId, operation })),
       );
     const checks = slot.checks.flatMap((check) => {
-      const method = data.methods.get(check.methodId)!;
+      const method = methods.get(check.methodId)!;
       const operationIds =
         method.kind === "focus-restoration"
           ? Object.values(check.roleOperationIds)
@@ -82,8 +90,7 @@ function plannedScopesByCell(data: PreparedInput, slots: readonly Slot[]) {
         method.kind === "axe" && check.roles.control
           ? [check.roles.control]
           : [];
-      return data
-        .experienceIds([...operationSubjects, ...controlSubjects])
+      return experienceIds([...operationSubjects, ...controlSubjects])
         .map((experienceId) => ({ experienceId, check }));
     });
     const operationsByExperience = Map.groupBy(
@@ -94,11 +101,11 @@ function plannedScopesByCell(data: PreparedInput, slots: readonly Slot[]) {
       checks,
       (membership) => membership.experienceId,
     );
-    const experienceIds = new Set([
+    const scopedExperiences = new Set([
       ...operationsByExperience.keys(),
       ...checksByExperience.keys(),
     ]);
-    return [...experienceIds].map((experienceId) => ({
+    return [...scopedExperiences].map((experienceId) => ({
       experienceId,
       releaseId: slot.releaseId,
       scope: {
@@ -167,17 +174,19 @@ export function completenessReasons(
   return [...reasons].sort();
 }
 
-function evaluatePlannedScope(
-  data: PreparedInput,
-  records: readonly ObservationRecord[],
+export function experienceAvailability(
+  current: CurrentCycleFacts,
+  observations: readonly ResolvedObservation[],
   diagnostics: readonly Diagnostic[],
-  selection: SelectedEvaluation,
-  operations: readonly OperationContext[],
-) {
-  const scopes = plannedScopesByCell(data, selection.current.slots);
+  membership: ExperienceMembership,
+  methods: ReadonlyMap<string, Method>,
+  releaseIds: readonly string[],
+): ExperienceCells<CellAvailability> {
+  const scopes = plannedScopesByCell(current.slots, methods, membership.experienceIds);
+  const records = observations.map(({ record }) => record);
   const diagnosticReasons = diagnosticReasonsByCell(
     diagnostics,
-    selection.current.id,
+    current.cycleId,
   );
   const usable = records.filter((record) => usableOutcomes.has(record.outcome));
   const verifiedChecks = new Set(
@@ -191,20 +200,20 @@ function evaluatePlannedScope(
   );
   const usableByCell = groupByExperienceAndRelease(exercisedExperiences);
   const executedSlots = new Set(
-    selection.current.executions.map((execution) => execution.slotId),
+    current.executions.map((execution) => execution.slotId),
   );
   const reachedOperations = new Set(
-    operations
+    current.operations
       .filter((context) => usableOutcomes.has(context.operation.outcome))
       .flatMap((context) =>
         context.operation.planId ? [context.operation.planId] : [],
       ),
   );
   return new Map(
-    data.experiences.experiences.map((experience) => [
+    membership.catalogue.experiences.map((experience) => [
       experience.id,
       new Map(
-        selection.releaseIds.map((releaseId) => {
+        releaseIds.map((releaseId) => {
           const reasons = completenessReasons(
             (scopes.get(experience.id)?.get(releaseId) ?? []).map(
               (membership) => membership.scope,
@@ -230,17 +239,18 @@ function evaluatePlannedScope(
   );
 }
 
-function journeyMemberships(
-  data: PreparedInput,
-  slots: readonly Slot[],
+export function experienceJourneys(
   operations: readonly OperationContext[],
-) {
+  slots: readonly Slot[],
+  methods: ReadonlyMap<string, Method>,
+  experienceIds: ExperienceLookup,
+): ReadonlyMap<string, readonly string[]> {
   const axeChecksBySlot = new Map(
     slots.map((slot) => [
       slot.id,
       Map.groupBy(
         slot.checks.filter(
-          (check) => data.methods.get(check.methodId)!.kind === "axe",
+          (check) => methods.get(check.methodId)!.kind === "axe",
         ),
         (check) => check.roleOperationIds.control,
       ),
@@ -259,8 +269,7 @@ function journeyMemberships(
       const controls = checks.flatMap((check) =>
         check.roles.control ? [check.roles.control] : [],
       );
-      return data
-        .experienceIds([context.operation.subjectId, ...controls])
+      return experienceIds([context.operation.subjectId, ...controls])
         .map((experienceId) => ({
           experienceId,
           journeyId: context.segment.journeyId,
@@ -276,43 +285,20 @@ function journeyMemberships(
   );
 }
 
-export function buildExperiences(
-  data: PreparedInput,
-  evidence: CollectedEvidence,
-  selection: SelectedEvaluation,
-  findings: FindingCatalogue,
+/** Join independently calculated relations in authored row and release order. */
+export function projectExperiences(
+  catalogue: readonly Pick<ExperienceCatalogue["experiences"][number], "id" | "label">[],
+  releaseIds: readonly string[],
+  findingsByCell: ExperienceCells<readonly string[]>,
+  availabilityByCell: ExperienceCells<CellAvailability>,
+  journeysByExperience: ReadonlyMap<string, readonly string[]>,
 ) {
-  const records = evidence.records.filter(
-    (record) => record.cycleId === selection.current.id,
-  );
-  const operations = data.operationsByCycle.get(selection.current.id) ?? [];
-  const findingsByCell = findingMembershipsByCell(
-    records,
-    evidence.keys,
-    findings.idsByCandidateKey,
-  );
-  const availabilityByCell = evaluatePlannedScope(
-    data,
-    records,
-    evidence.diagnostics,
-    selection,
-    operations,
-  );
-  const journeysByExperience = journeyMemberships(
-    data,
-    selection.current.slots,
-    operations,
-  );
-  return data.experiences.experiences.map((experience) => {
-    const journeyIds = journeysByExperience.get(experience.id) ?? [];
+  return catalogue.map((experience) => {
+    const journeyIds = [...(journeysByExperience.get(experience.id) ?? [])];
     const releases = Object.fromEntries(
-      selection.releaseIds.map((releaseId): [string, Cell] => {
+      releaseIds.map((releaseId): [string, Cell] => {
         const coverage = availabilityByCell.get(experience.id)!.get(releaseId)!;
-        const memberships =
-          findingsByCell.get(experience.id)?.get(releaseId) ?? [];
-        const findingIds = unique(
-          memberships.map((membership) => membership.findingId),
-        );
+        const findingIds = [...(findingsByCell.get(experience.id)?.get(releaseId) ?? [])];
         return [
           releaseId,
           {

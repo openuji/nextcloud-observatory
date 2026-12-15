@@ -66,6 +66,71 @@ Experience definitions are first-class Nextcloud Observatory data in `observator
 
 Real maintained issue associations belong in `observatories/nextcloud/issues.yaml`, currently empty. Mock associations/snapshots remain under test fixtures. Each issue's latest snapshot at or before issue-as-of is independent of evaluation outcomes. Missing snapshots mean unknown ticket status.
 
+## Reporting dataflow
+
+[`generate.ts`](src/generate.ts) joins finite typed collections. Normalization validates every supplied cycle; selection builds operation, check and trace indexes for the eligible history once. Resolved observations keep their published record and optional typed semantic candidate together. The candidate's key and semantic fields come from the same correlation rule; projections never parse the key back into a subject. Actual verifications and planned gaps retain provenance even without a candidate; only known candidates join finding history.
+
+```mermaid
+flowchart TD
+  N[normalizeEvaluation] --> S[selectEvaluation / selectedFacts]
+  N --> M[resolveExperienceMembership]
+  C[Authored experience catalogue] --> M
+  S --> O[resolveObservations]
+  M --> O
+  O --> F[identifyFindings: groups and identities]
+  O --> V[actualVerifications]
+  S --> V
+  S --> G[plannedVerificationGaps]
+  O --> G
+  M --> G
+  O --> K[experienceFindingMemberships]
+  F --> K
+  S --> A[experienceAvailability]
+  O --> A
+  G -->|diagnostics| A
+  M --> A
+  S --> J[experienceJourneys]
+  M --> J
+  K --> X[projectExperiences]
+  A --> X
+  J --> X
+  I[Issue links and snapshots] --> IH[validateIssueInputs / issuesAsOf]
+  F --> L[projectFindingSummaries]
+  IH --> L
+  F --> D[projectFindingDetails]
+  L --> D
+  IH --> D
+  V --> D
+  G --> D
+  S -->|ordered traces| D
+  X --> Z[assembleDataset / finalizeDataset]
+  L --> Z
+  D --> Z
+  O -->|diagnostics| Z
+  G -->|diagnostics| Z
+  Z --> P[validateDataset / publish]
+```
+
+The calculations also receive their explicit method/subject definitions and report selection metadata where listed below. Finalization receives the supplied evidence assets.
+
+| Calculation | Inputs | Output |
+|---|---|---|
+| `normalizeEvaluation`, `resolveExperienceMembership` | Evaluation records; authored catalogue and canonical subjects | Validated hierarchy, methods, subjects, aliases; catalogue and subject membership lookup |
+| `selectEvaluation`, `selectedFacts` | Normalized cycles/releases and requested scope/as-of | Selected history/current cycle, planned slots, execution contexts, operation/check/trace indexes |
+| `resolveObservations` | Selected actual executions and provenance, methods, membership, report as-of | Actual records with optional semantic candidates; attribution/result diagnostics |
+| `actualVerifications`, `plannedVerificationGaps` | Resolved actual observations and checks; selected plans/executions/operations, methods and membership | Separate actual verification entries and planned gaps; gap/contradiction diagnostics |
+| `identifyFindings` | Resolved observations and reviewed aliases | Groups containing at least one failure, all associated actual outcomes, and one candidate-to-finding ID lookup |
+| `experienceFindingMemberships` | Current-cycle failure manifestations and finding identities | Distinct finding IDs by experience and release |
+| `experienceAvailability` | Current plans/executions/operations, resolved current results, scoped diagnostics, catalogue/membership, methods and releases | Availability and completeness reasons by experience and release |
+| `experienceJourneys` | Current actual operations, planned checks, methods and membership | Distinct exercised journey IDs per experience |
+| `projectExperiences` | Catalogue labels, ordered releases and the three experience relations | Matrix rows; no issues or rendered finding documents |
+| `validateIssueInputs`, `issuesAsOf` | Independent issue inputs, synthetic marker and issue-as-of | Validated issue histories and latest eligible summaries by finding ID |
+| `projectFindingSummaries` | Identified groups, current cycle/releases, issue histories and method/subject definitions | Ordered findings list, including historical findings with no current failures |
+| `projectFindingDetails` | The same groups and summaries, actual/gap verification entries, traces, issue histories, selected cycles/releases and definitions | Detail documents reusing the supplied summaries |
+| `assembleDataset`, `finalizeDataset` | Metadata, matrix, summaries, details, diagnostics and evidence assets | Unchanged output v1, resolved evidence and deterministic publication revision |
+
+To trace a matrix cell, follow each current failed observation's own experience IDs through the identity lookup, then join availability and journey membership. To trace a detail, follow the same candidate into its group and join actual results and planned gaps by key; reproduction paths come only from actual failures. A list can be produced before any detail, and matrix calculation needs neither projection nor issue inputs. See [`test/refactor.test.mjs`](test/refactor.test.mjs) for direct stage assertions.
+
 ## Identity and interpretation
 
 Correlation algorithm v1 uses canonical, sorted-key JSON and SHA-256 finding IDs (`f-` plus the full hexadecimal digest of the candidate-key string). Focus keys contain product, requirement, invoking/returning topology, optional entry/context, and the role-qualified actual modality pair. Axe keys contain product, requirement, rule, stable affected semantic control, and explicit semantic context. Method revision, resolver, release, concrete file, path, and materialisation do not independently split findings. The baseline uses three literal reviewed key-to-ID aliases, F1/F2/F3. No finding definition is needed for discovery.

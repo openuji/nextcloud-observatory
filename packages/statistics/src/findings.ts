@@ -1,116 +1,75 @@
-import { canonical, unique, byId } from "./canonical.js";
+import { unique, byId } from "./canonical.js";
 import { findingId } from "./correlation.js";
-import type { PreparedInput } from "./normalize.js";
-import type { CollectedEvidence, VerificationEntry } from "./observations.js";
+import type { SemanticCandidate } from "./correlation.js";
+import type { ResolvedObservation } from "./observations.js";
+import type { VerificationEntry } from "./verification.js";
+import type { IssueHistory } from "./issues.js";
 import type { SelectedEvaluation } from "./selection.js";
-import type { IssueAssociations, IssueSnapshots, Method } from "./schema.js";
+import type { EvaluationInput, Method } from "./schema.js";
 import type {
   FindingDetail,
   FindingSummary,
   ObservationRecord,
+  Trace,
   Verification,
 } from "./types.js";
 
-interface CorrelatedGroup {
-  readonly key: string;
+export interface FindingGroup {
+  readonly id: string;
+  readonly candidate: SemanticCandidate;
   readonly observations: readonly ObservationRecord[];
   readonly failures: readonly ObservationRecord[];
 }
-export interface FindingCatalogue {
-  readonly details: Readonly<Record<string, FindingDetail>>;
-  readonly summaries: readonly FindingSummary[];
-  readonly idsByCandidateKey: ReadonlyMap<string, string>;
-}
-type SemanticSubject = Pick<
-  FindingDetail["semanticSubject"],
-  "roles" | "context"
-> & {
-  modalities?: Record<string, string>;
-};
-export function groupCorrelatedObservations(
-  records: readonly ObservationRecord[],
-  keys: ReadonlyMap<string, string>,
-): CorrelatedGroup[] {
-  const correlated = records.flatMap((record) => {
-    const key = keys.get(record.id);
-    return key ? [{ key, record }] : [];
-  });
-  return [...Map.groupBy(correlated, (item) => item.key)]
-    .sort(([a], [b]) => a.localeCompare(b, "en"))
-    .map(([key, group]) => {
-      const observations = group.map((item) => item.record).sort(byId);
-      return {
-        key,
-        observations,
-        failures: observations.filter((record) => record.outcome === "failed"),
-      };
-    });
+interface FindingDefinitions {
+  readonly methods: ReadonlyMap<string, Method>;
+  readonly subjects: ReadonlyMap<string, EvaluationInput["subjects"][number]>;
 }
 
-function resolveIssueHistory(
-  associations: Readonly<IssueAssociations>,
-  snapshots: Readonly<IssueSnapshots>,
-  asOf: string,
+/** Identity is established before issues, summaries, details or matrix cells exist. */
+export function identifyFindings(
+  observations: readonly ResolvedObservation[],
+  aliases: ReadonlyMap<string, string>,
 ) {
-  const associationsByFinding = Map.groupBy(
-    associations.associations,
-    (association) => association.findingId,
+  const correlated = observations.filter(
+    (observation): observation is ResolvedObservation & {
+      candidate: SemanticCandidate;
+    } => observation.candidate !== undefined,
   );
-  const eligibleSnapshots = snapshots.filter(
-    (snapshot) => Date.parse(snapshot.observedAt) <= Date.parse(asOf),
+  const groups = [...Map.groupBy(correlated, ({ candidate }) => candidate.key)]
+    .sort(([a], [b]) => a.localeCompare(b, "en"))
+    .flatMap(([key, associated]): FindingGroup[] => {
+      const records = associated.map(({ record }) => record).sort(byId);
+      const failures = records.filter((record) => record.outcome === "failed");
+      return failures.length
+        ? [{
+            id: aliases.get(key) ?? findingId(key),
+            candidate: associated[0]!.candidate,
+            observations: records,
+            failures,
+          }]
+        : [];
+    });
+  const ids = new Set<string>();
+  for (const group of groups) {
+    // Preserve the published record's existing collision rules, including reserved keys.
+    if (ids.has(group.id) || group.id in Object.prototype)
+      throw new Error(`Finding ID collision: ${group.id}`);
+    ids.add(group.id);
+  }
+  const identities: ReadonlyMap<string, string> = new Map(
+    groups.map(({ id, candidate }) => [candidate.key, id]),
   );
-  const snapshotsByUrl = Map.groupBy(
-    eligibleSnapshots,
-    (snapshot) => snapshot.url,
-  );
-  const histories = new Map(
-    [...snapshotsByUrl].map(([url, history]) => {
-      const distinct = [
-        ...new Map(
-          history.map((snapshot) => [canonical(snapshot), snapshot]),
-        ).values(),
-      ].sort((a, b) => Date.parse(a.observedAt) - Date.parse(b.observedAt));
-      const latest = distinct.at(-1)!;
-      return [
-        url,
-        {
-          summary: {
-            url,
-            status: latest.status,
-            observedAt: latest.observedAt,
-          },
-          snapshots: distinct.map(({ status, observedAt }) => ({
-            status,
-            observedAt,
-          })),
-        },
-      ] as const;
-    }),
-  );
-  return new Map(
-    [...associationsByFinding].map(([id, links]) => [
-      id,
-      unique(links.map((link) => link.url)).map(
-        (url): FindingDetail["issues"][number] =>
-          histories.get(url) ?? {
-            summary: { url, status: "unknown", observedAt: null },
-            snapshots: [],
-          },
-      ),
-    ]),
-  );
+  return { groups, identities };
 }
 
 function summarizeFinding(
-  id: string,
-  group: CorrelatedGroup,
-  semantic: SemanticSubject,
+  group: FindingGroup,
   method: Readonly<Method>,
-  data: PreparedInput,
-  selection: SelectedEvaluation,
+  subjects: FindingDefinitions["subjects"],
+  selection: Pick<SelectedEvaluation, "current" | "releaseIds">,
   issues: FindingDetail["issues"],
 ): FindingSummary {
-  const { observations, failures } = group;
+  const { id, observations, failures, candidate } = group;
   const currentFailures = failures.filter(
     (record) => record.cycleId === selection.current.id,
   );
@@ -123,8 +82,8 @@ function summarizeFinding(
     )
     .map((record) => record.cycleFinishedAt)
     .sort((a, b) => Date.parse(a) - Date.parse(b));
-  const titleSubject = data.subjects.get(
-    semantic.roles.control ?? semantic.roles.invoking ?? "",
+  const titleSubject = subjects.get(
+    candidate.roles.control ?? candidate.roles.invoking ?? "",
   )?.label;
   const affected = new Set(currentFailures.map((record) => record.releaseId));
   return {
@@ -155,7 +114,7 @@ function summarizeFinding(
 
 function verificationHistory(
   entries: readonly VerificationEntry[],
-  selection: SelectedEvaluation,
+  selection: Pick<SelectedEvaluation, "cycles" | "releaseIds">,
 ): Verification[] {
   const byCycle = new Map(
     [...Map.groupBy(entries, (entry) => entry.cycleId)].map(
@@ -201,30 +160,35 @@ function reproductionPaths(
     }));
 }
 
-function buildFindingDetail(
-  group: CorrelatedGroup,
-  data: PreparedInput,
-  evidence: CollectedEvidence,
-  selection: SelectedEvaluation,
-  issuesByFinding: ReadonlyMap<string, FindingDetail["issues"]>,
+export function projectFindingSummaries(
+  groups: readonly FindingGroup[],
+  selection: Pick<SelectedEvaluation, "current" | "releaseIds">,
+  issues: IssueHistory,
+  definitions: FindingDefinitions,
+): FindingSummary[] {
+  return groups
+    .map((group) => summarizeFinding(
+      group, definitions.methods.get(group.failures[0]!.methodId)!,
+      definitions.subjects, selection, issues.get(group.id) ?? [],
+    ))
+    .sort((a, b) =>
+      Number(b.failureObservationCount > 0) -
+        Number(a.failureObservationCount > 0) || byId(a, b),
+    );
+}
+
+function projectFindingDetail(
+  group: FindingGroup,
+  summary: FindingSummary,
+  entries: readonly VerificationEntry[],
+  paths: ReadonlyMap<string, Trace>,
+  issues: FindingDetail["issues"],
+  selection: Pick<SelectedEvaluation, "current" | "cycles" | "releaseIds">,
+  definitions: FindingDefinitions,
 ): FindingDetail {
-  const id = data.aliasKeys.get(group.key) ?? findingId(group.key);
-  const method = data.methods.get(group.failures[0]!.methodId)!;
-  const semantic = JSON.parse(group.key) as SemanticSubject;
-  const issues = issuesByFinding.get(id) ?? [];
-  const summary = summarizeFinding(
-    id,
-    group,
-    semantic,
-    method,
-    data,
-    selection,
-    issues,
-  );
-  const history = verificationHistory(
-    evidence.verifications.get(group.key) ?? [],
-    selection,
-  );
+  const { candidate } = group;
+  const method = definitions.methods.get(group.failures[0]!.methodId)!;
+  const history = verificationHistory(entries, selection);
   const traceIds = unique([
     ...group.observations.flatMap((record) => record.pathIds),
     ...history.flatMap((verification) =>
@@ -240,17 +204,17 @@ function buildFindingDetail(
     summary,
     semanticSubject: {
       correlationVersion: 1,
-      candidateKey: group.key,
-      roles: semantic.roles,
-      context: semantic.context,
-      actualModalities: semantic.modalities ?? {},
-      sourceRefs: unique(Object.values(semantic.roles)).map((subjectId) =>
-        data.subjects.get(subjectId)!,
+      candidateKey: candidate.key,
+      roles: candidate.roles,
+      context: candidate.context,
+      actualModalities: candidate.actualModalities,
+      sourceRefs: unique(Object.values(candidate.roles)).map((subjectId) =>
+        definitions.subjects.get(subjectId)!,
       ),
     },
     expectedBehavior: method.expectedBehavior,
     observations: [...group.observations],
-    paths: traceIds.map((pathId) => evidence.paths.get(pathId)!),
+    paths: traceIds.map((pathId) => paths.get(pathId)!),
     reproductionPaths: reproductionPaths(group.failures, selection.current.id),
     verification: history.filter(
       (verification) => verification.cycleId === selection.current.id,
@@ -260,42 +224,25 @@ function buildFindingDetail(
   };
 }
 
-export function buildFindings(
-  data: PreparedInput,
-  evidence: CollectedEvidence,
-  selection: SelectedEvaluation,
-): FindingCatalogue {
-  const groups = groupCorrelatedObservations(
-    evidence.records,
-    evidence.keys,
-  ).filter((group) => group.failures.length > 0);
-  const issues = resolveIssueHistory(
-    data.issues,
-    data.snapshots,
-    selection.issueAsOf,
-  );
-  const catalogue = groups.map((group) =>
-    buildFindingDetail(group, data, evidence, selection, issues),
-  );
-  // A checked builder must reject colliding IDs rather than silently overwrite them.
-  const details: Record<string, FindingDetail> = {};
-  for (const detail of catalogue) {
-    if (details[detail.summary.id])
-      throw new Error(`Finding ID collision: ${detail.summary.id}`);
-    details[detail.summary.id] = detail;
-  }
-  const summaries = catalogue
-    .map((detail) => detail.summary)
-    .sort(
-      (a, b) =>
-        Number(b.failureObservationCount > 0) -
-          Number(a.failureObservationCount > 0) || byId(a, b),
-    );
-  const idsByCandidateKey: ReadonlyMap<string, string> = new Map(
-    catalogue.map((detail) => [
-      detail.semanticSubject.candidateKey,
-      detail.summary.id,
+export function projectFindingDetails(
+  groups: readonly FindingGroup[],
+  summaries: readonly FindingSummary[],
+  verifications: readonly VerificationEntry[],
+  paths: ReadonlyMap<string, Trace>,
+  issues: IssueHistory,
+  selection: Pick<SelectedEvaluation, "current" | "cycles" | "releaseIds">,
+  definitions: FindingDefinitions,
+): Record<string, FindingDetail> {
+  const summariesById = new Map(summaries.map((summary) => [summary.id, summary]));
+  const byCandidate = Map.groupBy(verifications, (entry) => entry.key);
+  return Object.fromEntries(
+    groups.map((group) => [
+      group.id,
+      projectFindingDetail(
+        group, summariesById.get(group.id)!,
+        byCandidate.get(group.candidate.key) ?? [],
+        paths, issues.get(group.id) ?? [], selection, definitions,
+      ),
     ]),
   );
-  return { details, summaries, idsByCandidateKey };
 }

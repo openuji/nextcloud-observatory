@@ -1,24 +1,17 @@
 import { canonical, byId, deduplicate, unique } from "./canonical.js";
-import {
-  evaluationSchema,
-  experiencesSchema,
-  issuesSchema,
-  snapshotsSchema,
-} from "./schema.js";
+import { evaluationSchema, experiencesSchema } from "./schema.js";
 import type {
   Check,
   Cycle,
   EvaluationInput,
   Execution,
   ExperienceCatalogue,
-  GenerationInputs,
-  IssueSnapshots,
   Method,
   Observation,
   Operation,
   Slot,
 } from "./schema.js";
-import type { ActualOutcome, OperationContext, Trace } from "./types.js";
+import type { ActualOutcome, OperationContext } from "./types.js";
 
 type Subject = EvaluationInput["subjects"][number];
 
@@ -75,12 +68,13 @@ export function resolveSubjects(evaluations: Readonly<EvaluationInput>) {
   );
   return { subjects, subjectId, members };
 }
-type SubjectLookup = ReturnType<typeof resolveSubjects>;
+export type SubjectLookup = ReturnType<typeof resolveSubjects>;
 
-export function expandExperienceMembership(
-  catalogue: Readonly<ExperienceCatalogue>,
+export function resolveExperienceMembership(
+  raw: Readonly<ExperienceCatalogue>,
   subjects: SubjectLookup,
 ) {
+  const catalogue = experiencesSchema.parse(raw);
   const experiences = deduplicate(catalogue.experiences, "experience").map(
     (experience) => ({
       ...experience,
@@ -109,7 +103,7 @@ export function expandExperienceMembership(
         ),
       ),
     );
-  return { experiences: { ...catalogue, experiences }, experienceIds };
+  return { catalogue: { ...catalogue, experiences }, experienceIds };
 }
 
 function canonicalRoles(
@@ -345,12 +339,8 @@ function normalizeCycles(
   });
 }
 
-/** Checked index construction is the one reporting traversal of the hierarchy. */
-function indexEvaluation(cycles: readonly Cycle[]) {
-  const operations = new Map<string, OperationContext>();
-  const paths = new Map<string, Trace>();
-  const checks = new Map<string, Check>();
-  const slots = new Map<string, Slot>();
+/** Validate every supplied cycle, including facts outside the reporting selection. */
+function validateIdentities(cycles: readonly Cycle[]) {
   const identities = new Map<string, string>();
   const register = (id: string, value: unknown) => {
     const encoded = canonical(value);
@@ -368,13 +358,10 @@ function indexEvaluation(cycles: readonly Cycle[]) {
         });
       for (const check of slot.checks) {
         register(check.id, { cycleId: cycle.id, slotId: slot.id, ...check });
-        checks.set(check.id, check);
       }
       register(slot.id, { cycleId: cycle.id, ...slot });
-      slots.set(slot.id, slot);
     }
     for (const execution of cycle.executions) {
-      const slot = slots.get(execution.slotId)!;
       for (const segment of execution.segments) {
         for (const path of segment.paths) {
           for (const operation of path.operations) {
@@ -385,30 +372,11 @@ function indexEvaluation(cycles: readonly Cycle[]) {
               pathId: path.id,
               ...operation,
             });
-            operations.set(operation.id, {
-              cycle,
-              slot,
-              execution,
-              segment,
-              path,
-              operation,
-            });
           }
           register(path.id, {
             executionId: execution.id,
             segmentId: segment.id,
             ...path,
-          });
-          paths.set(path.id, {
-            id: path.id,
-            executionId: execution.id,
-            segmentId: segment.id,
-            journeyId: segment.journeyId,
-            proposal: path.proposal,
-            source: path.source,
-            resolver: segment.resolver,
-            ...(segment.selection ? { selection: segment.selection } : {}),
-            operations: path.operations,
           });
         }
         register(segment.id, { executionId: execution.id, ...segment });
@@ -418,34 +386,6 @@ function indexEvaluation(cycles: readonly Cycle[]) {
       register(execution.id, { cycleId: cycle.id, ...execution });
     }
   }
-  const contexts = [...operations.values()];
-  const operationsByExecution = Map.groupBy(
-    contexts,
-    (context) => context.execution.id,
-  );
-  const operationsByExecutionPlan: ReadonlyMap<
-    string,
-    ReadonlyMap<string, readonly OperationContext[]>
-  > = new Map(
-    [...operationsByExecution].map(([id, actual]) => [
-      id,
-      Map.groupBy(
-        actual.filter((context) => context.operation.planId !== undefined),
-        (context) => context.operation.planId!,
-      ),
-    ]),
-  );
-  return {
-    operations: operations as ReadonlyMap<string, OperationContext>,
-    paths: paths as ReadonlyMap<string, Trace>,
-    checks: checks as ReadonlyMap<string, Check>,
-    slots: slots as ReadonlyMap<string, Slot>,
-    operationsByCycle: Map.groupBy(
-      contexts,
-      (context) => context.cycle.id,
-    ) as ReadonlyMap<string, readonly OperationContext[]>,
-    operationsByExecutionPlan,
-  };
 }
 
 function validateFindingAliases(
@@ -466,32 +406,9 @@ function validateFindingAliases(
   return keys;
 }
 
-function validateIssueSnapshots(
-  snapshots: Readonly<IssueSnapshots>,
-  synthetic: boolean,
-): void {
-  const byUrl = new Map<string, Map<string, string>>();
-  for (const snapshot of snapshots) {
-    if (snapshot.synthetic !== synthetic)
-      throw new Error("Cannot mix synthetic and real issue snapshots");
-    const times = byUrl.get(snapshot.url) ?? new Map<string, string>();
-    if (
-      times.has(snapshot.observedAt) &&
-      times.get(snapshot.observedAt) !== snapshot.status
-    )
-      throw new Error(`Conflicting issue snapshot: ${snapshot.url}`);
-    times.set(snapshot.observedAt, snapshot.status);
-    byUrl.set(snapshot.url, times);
-  }
-}
-
-export function prepare(raw: Readonly<GenerationInputs>) {
-  const parsed = evaluationSchema.parse(raw.evaluations);
-  const catalogue = experiencesSchema.parse(raw.experiences);
-  const issues = issuesSchema.parse(raw.issues);
-  const snapshots = snapshotsSchema.parse(raw.snapshots);
+export function normalizeEvaluation(raw: Readonly<EvaluationInput>) {
+  const parsed = evaluationSchema.parse(raw);
   const subjects = resolveSubjects(parsed);
-  const membership = expandExperienceMembership(catalogue, subjects);
   const releases = deduplicate(parsed.releases, "release");
   const evidenceAssets = deduplicate(
     parsed.evidenceAssets.map((asset) => ({ ...asset, id: asset.href })),
@@ -510,20 +427,15 @@ export function prepare(raw: Readonly<GenerationInputs>) {
     subjects: [...subjects.subjects.values()],
     cycles,
   };
-  const indexes = indexEvaluation(cycles);
+  validateIdentities(cycles);
   const aliasKeys = validateFindingAliases(parsed.findingAliases);
-  validateIssueSnapshots(snapshots, parsed.synthetic);
-  return {
-    evaluations,
-    ...membership,
-    issues,
-    snapshots,
-    ...indexes,
-    methods,
-    subjects: subjects.subjects,
-    aliasKeys,
-  };
+  return { evaluations, methods, subjects, aliasKeys };
 }
+
+export type ExperienceMembership = Readonly<
+  ReturnType<typeof resolveExperienceMembership>
+>;
+export type ExperienceLookup = ExperienceMembership["experienceIds"];
 
 export function actualModalities(
   obs: Pick<Observation, "roleOperationIds" | "roleAttemptIds">,
@@ -586,4 +498,3 @@ export const usableOutcomes: ReadonlySet<string> = new Set([
 export function isActualOutcome(value: string): value is ActualOutcome {
   return actualOutcomes.has(value);
 }
-export type PreparedInput = Readonly<ReturnType<typeof prepare>>;
