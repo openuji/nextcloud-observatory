@@ -1,0 +1,67 @@
+{
+  "space": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "{primitive.size.xs}"
+    },
+    "sm": {
+      "$value": "{primitive.size.sm}"
+    },
+    "md": {
+      "$value": "{primitive.size.md}"
+    },
+    "lg": {
+      "$value": "{primitive.size.lg}"
+    },
+    "xl": {
+      "$value": "{primitive.size.xl}"
+    }
+  },
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": "{primitive.size.radius}"
+    }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "$value": "{primitive.size.hairline}"
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": "{primitive.size.focus}"
+    }
+  },
+  "font": {
+    "$type": "dimension",
+    "body": {
+      "$value": "{primitive.size.body}"
+    },
+    "title": {
+      "$value": "{primitive.size.title}"
+    },
+    "weightStrong": {
+      "$type": "number",
+      "$value": "{primitive.weight.strong}"
+    }
+  },
+  "line": {
+    "body": {
+      "$type": "number",
+      "$value": "{primitive.line.body}"
+    }
+  },
+  "layout": {
+    "content": {
+      "$type": "dimension",
+      "$value": "{primitive.size.content}"
+    }
+  },
+  "control": {
+    "min": {
+      "$type": "dimension",
+      "$value": "{primitive.size.control}"
+    }
+  }
+}

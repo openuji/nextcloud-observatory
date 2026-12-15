@@ -1,0 +1,31 @@
+@import '../tokens/generated/tokens.css';
+@import './reset.css';
+
+html {
+  font-family: system-ui, sans-serif;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  background: var(--surface-page);
+  color: var(--text-primary);
+}
+body {
+  min-inline-size: 0;
+  min-block-size: 100vh;
+}
+a {
+  color: var(--action-primary);
+  text-underline-offset: var(--space-xs);
+}
+:focus-visible {
+  outline: var(--border-focus) solid var(--focus-ring);
+  outline-offset: var(--space-xs);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

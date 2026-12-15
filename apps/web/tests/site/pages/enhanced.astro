@@ -1,0 +1,14 @@
+---
+import Document from '@/layouts/Document.astro';
+import EnhancedFixture from '../EnhancedFixture.vue';
+---
+
+<Document title="Enhanced disclosure SSR fixture">
+  <EnhancedFixture />
+  <script>
+    import { enhanceDisclosure } from '@/components/Disclosure/Disclosure.behavior';
+    document
+      .querySelectorAll<HTMLDetailsElement>('[data-disclosure]')
+      .forEach(enhanceDisclosure);
+  </script>
+</Document>

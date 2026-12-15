@@ -1,0 +1,39 @@
+.scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-control);
+}
+.root {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+  background: var(--surface-page);
+}
+.caption {
+  padding: var(--space-md);
+  text-align: start;
+  font-weight: var(--font-weight-strong);
+}
+.root th,
+.root td {
+  padding: var(--space-md);
+  border-block-start: var(--border-width) solid var(--border-color);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.root th {
+  background: var(--surface-raised);
+  text-align: start;
+}
+.root .end {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.compact th,
+.compact td {
+  padding: var(--space-sm) var(--space-md);
+}
+.empty {
+  color: var(--text-muted);
+}

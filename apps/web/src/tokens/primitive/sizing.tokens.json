@@ -1,0 +1,91 @@
+{
+  "primitive": {
+    "size": {
+      "$type": "dimension",
+      "xs": {
+        "$value": {
+          "value": 0.25,
+          "unit": "rem"
+        }
+      },
+      "sm": {
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        }
+      },
+      "md": {
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      },
+      "lg": {
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        }
+      },
+      "xl": {
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        }
+      },
+      "radius": {
+        "$value": {
+          "value": 0.375,
+          "unit": "rem"
+        }
+      },
+      "hairline": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "focus": {
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        }
+      },
+      "body": {
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      },
+      "title": {
+        "$value": {
+          "value": 2,
+          "unit": "rem"
+        }
+      },
+      "content": {
+        "$value": {
+          "value": 64,
+          "unit": "rem"
+        }
+      },
+      "control": {
+        "$value": {
+          "value": 2.75,
+          "unit": "rem"
+        }
+      }
+    },
+    "line": {
+      "$type": "number",
+      "body": {
+        "$value": 1.6
+      }
+    },
+    "weight": {
+      "$type": "number",
+      "strong": {
+        "$value": 600
+      }
+    }
+  }
+}

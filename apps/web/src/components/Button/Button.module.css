@@ -1,0 +1,29 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--control-min);
+  padding: var(--space-sm) var(--button-padding);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+.primary {
+  background: var(--button-background);
+  color: var(--text-on-action);
+}
+.secondary {
+  background: var(--surface-page);
+  border-color: var(--action-primary);
+  color: var(--action-primary);
+}
+.root:disabled {
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  border-color: var(--border-color);
+  cursor: not-allowed;
+}
+.root:enabled:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,19 @@
+.root {
+  margin: 0;
+  padding-inline-start: var(--space-xl);
+}
+.item {
+  padding-inline-start: var(--space-xs);
+  overflow-wrap: anywhere;
+}
+.item + .item {
+  margin-block-start: var(--space-md);
+}
+.description {
+  margin: var(--space-xs) 0 0;
+  color: var(--text-muted);
+}
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+}

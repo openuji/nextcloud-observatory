@@ -1,0 +1,13 @@
+node_modules
+.astro
+.artifacts
+.test-site
+dist
+storybook-static
+playwright-report
+test-results
+src/tokens/generated
+pnpm-lock.yaml
+AGENTS.md
+BOOTSTRAP.md
+architecture.md

@@ -1,0 +1,32 @@
+.root {
+  max-inline-size: var(--layout-content);
+  margin-inline: auto;
+  padding: var(--space-lg);
+}
+.header,
+.header nav,
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.header {
+  justify-content: space-between;
+}
+.main {
+  display: grid;
+  gap: var(--space-lg);
+  padding-block: var(--space-xl);
+}
+.main > h1 {
+  font-size: var(--font-title);
+}
+.main > h1,
+.main > p {
+  margin: 0;
+}
+.footer {
+  border-block-start: var(--border-width) solid var(--border-color);
+  color: var(--text-muted);
+}

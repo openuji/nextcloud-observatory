@@ -1,0 +1,12 @@
+{
+  "button": {
+    "background": {
+      "$type": "color",
+      "$value": "{action.primary}"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{space.md}"
+    }
+  }
+}

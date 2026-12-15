@@ -1,0 +1,41 @@
+{
+  "surface": {
+    "$type": "color",
+    "page": {
+      "$value": "{primitive.color.white}"
+    },
+    "raised": {
+      "$value": "{primitive.color.pale}"
+    }
+  },
+  "text": {
+    "$type": "color",
+    "primary": {
+      "$value": "{primitive.color.ink}"
+    },
+    "muted": {
+      "$value": "{primitive.color.muted}"
+    },
+    "onAction": {
+      "$value": "{primitive.color.white}"
+    }
+  },
+  "action": {
+    "$type": "color",
+    "primary": {
+      "$value": "{primitive.color.blue}"
+    }
+  },
+  "focus": {
+    "$type": "color",
+    "ring": {
+      "$value": "{primitive.color.blue}"
+    }
+  },
+  "border": {
+    "color": {
+      "$type": "color",
+      "$value": "{primitive.color.line}"
+    }
+  }
+}

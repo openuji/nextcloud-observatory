@@ -1,0 +1,9 @@
+---
+import Document from '@/layouts/Document.astro';
+import LandingPage from '@/templates/LandingPage/LandingPage.vue';
+import { samplePage } from '@/data/landing';
+---
+
+<Document title="Workshop SSR fixture">
+  <LandingPage page={samplePage} />
+</Document>

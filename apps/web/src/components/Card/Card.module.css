@@ -1,0 +1,16 @@
+.root {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--surface-raised);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+.title,
+.content p {
+  margin: 0;
+}
+.content > * + * {
+  margin-block-start: var(--space-md);
+}
