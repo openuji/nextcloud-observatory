@@ -1,0 +1,20 @@
+# One isolated Nextcloud installation per mesh execution.
+services:
+  nextcloud:
+    image: ${NEXTCLOUD_IMAGE:?set by journey-mesh stack service}
+    env_file:
+      - ${NEXTCLOUD_STACK_ENV_FILE:?set by journey-mesh stack service}
+    environment:
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD:?set in deployment/.env}
+      FOCUS_USER_PASSWORD: ${FOCUS_USER_PASSWORD:?set in deployment/.env}
+      NEXTCLOUD_TRUSTED_DOMAINS: "localhost 127.0.0.1 nextcloud"
+    ports:
+      - "127.0.0.1:${NEXTCLOUD_PORT:?set by mesh}:80"
+    volumes:
+      - nextcloud:/var/www/html
+      - ./hooks/post-installation:/docker-entrypoint-hooks.d/post-installation:ro
+
+volumes:
+  nextcloud:

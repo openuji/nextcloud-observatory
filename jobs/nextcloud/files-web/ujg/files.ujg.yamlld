@@ -1,0 +1,81 @@
+# First semantic slice of Finding A: open Move or copy and close without changing files.
+# The transient Actions menu is part of the invoking interaction, not a persisted graph state.
+# Source: zavalit/nextcloud-focus-check 3810422fc7abac96aa34a1c24e83bc4c9713d497, report/evidence/A and ujg/graph.
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/surface.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/observability.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/l10n.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/entry-binding.context.jsonld
+id: urn:document:nextcloud-files-focus
+type: UJGDocument
+nodes:
+  - id: urn:journey:nextcloud-files-focus
+    type: Journey
+    label: Files row
+    entries:
+      - { id: urn:entry:nextcloud-files-focus, type: JourneyEntry, state: urn:state:nextcloud-files-row }
+    defaultEntry: urn:entry:nextcloud-files-focus
+    states:
+      - id: urn:state:nextcloud-files-row
+        type: State
+        label: File row
+        toEntryTransitions:
+          - id: urn:nextcloud:files:move-or-copy
+            type: InvokingTransition
+            label: Move or copy
+            toEntry: urn:entry:nextcloud-move-copy-picker
+            command: urn:command:nextcloud-move-or-copy
+  - id: urn:journey:nextcloud-move-copy-picker
+    type: Journey
+    label: Choose destination
+    entries:
+      - { id: urn:entry:nextcloud-move-copy-picker, type: JourneyEntry, state: urn:state:nextcloud-move-copy-picker }
+    defaultEntry: urn:entry:nextcloud-move-copy-picker
+    states:
+      - { id: urn:state:nextcloud-move-copy-picker, type: State, label: Choose destination }
+    exits:
+      - { id: urn:exit:nextcloud-picker-closed, type: JourneyExit, label: Closed }
+    transitions:
+      - id: urn:nextcloud:files:close-picker
+        type: Transition
+        label: Close destination dialog
+        from: urn:state:nextcloud-move-copy-picker
+        to: urn:exit:nextcloud-picker-closed
+        command: urn:command:nextcloud-close-picker
+  - { id: urn:command:nextcloud-move-or-copy, type: Command, label: Move or copy }
+  - { id: urn:command:nextcloud-close-picker, type: Command, label: Close }
+  - { id: urn:touchpoint:nextcloud-files, type: Touchpoint, journeys: [urn:journey:nextcloud-files-focus] }
+  - { id: urn:user:focus, type: Persona, touchpoints: [urn:touchpoint:nextcloud-files] }
+  - { id: urn:binding:nextcloud-files-focus, type: EntryBinding, entry: urn:entry:nextcloud-files-focus, bindingValue: nextcloud.focus-fixtures }
+  - { id: urn:locale:files-en, type: Locale, localeCode: en }
+  - { id: urn:files:event:presence, type: ObservationEvent }
+  - { id: urn:files:profile:keyboard, type: InputModalityProfile, inputModalities: [ujgobservability:keyboard] }
+  - { id: urn:files:event:activation, type: ObservationEvent, requiredInputModalityProfiles: [urn:files:profile:keyboard] }
+  - { id: urn:files:message:row, type: MessageMeta, defaultLocale: urn:locale:files-en }
+  - { id: urn:files:message:row:en, type: Message, messageMeta: urn:files:message:row, locale: urn:locale:files-en, messageValue: "Toggle selection for file \"charlie.txt\"" }
+  - { id: urn:files:locator:row, type: AccessibleLocator, role: row, accessibleName: urn:files:message:row }
+  - { id: urn:files:message:actions, type: MessageMeta, defaultLocale: urn:locale:files-en }
+  - { id: urn:files:message:actions:en, type: Message, messageMeta: urn:files:message:actions, locale: urn:locale:files-en, messageValue: "Actions" }
+  - { id: urn:files:locator:actions, type: AccessibleLocator, role: button, accessibleName: urn:files:message:actions, contextLocators: [urn:files:locator:row] }
+  - { id: urn:files:message:menu, type: MessageMeta, defaultLocale: urn:locale:files-en }
+  - { id: urn:files:message:menu:en, type: Message, messageMeta: urn:files:message:menu, locale: urn:locale:files-en, messageValue: "Actions" }
+  - { id: urn:files:locator:menu, type: AccessibleLocator, role: menu, accessibleName: urn:files:message:menu }
+  - { id: urn:files:message:move-or-copy, type: MessageMeta, defaultLocale: urn:locale:files-en }
+  - { id: urn:files:message:move-or-copy:en, type: Message, messageMeta: urn:files:message:move-or-copy, locale: urn:locale:files-en, messageValue: "Move or copy" }
+  - { id: urn:files:locator:move-or-copy, type: AccessibleLocator, role: menuitem, accessibleName: urn:files:message:move-or-copy, contextLocators: [urn:files:locator:menu] }
+  - { id: urn:files:message:picker, type: MessageMeta, defaultLocale: urn:locale:files-en }
+  - { id: urn:files:message:picker:en, type: Message, messageMeta: urn:files:message:picker, locale: urn:locale:files-en, messageValue: "Choose destination" }
+  - { id: urn:files:locator:picker, type: AccessibleLocator, role: dialog, accessibleName: urn:files:message:picker }
+  - { id: urn:files:message:close, type: MessageMeta, defaultLocale: urn:locale:files-en }
+  - { id: urn:files:message:close:en, type: Message, messageMeta: urn:files:message:close, locale: urn:locale:files-en, messageValue: "Close" }
+  - { id: urn:files:locator:close, type: AccessibleLocator, role: button, accessibleName: urn:files:message:close, contextLocators: [urn:files:locator:picker] }
+  - { id: urn:files:surface:row, type: Surface, graphNode: urn:state:nextcloud-files-row }
+  - { id: urn:files:observation:row, type: ObservationBinding, observeSurface: urn:files:surface:row, observationEvent: urn:files:event:presence, expectedMatchCount: 1, locators: [urn:files:locator:row] }
+  - { id: urn:files:surface:picker, type: Surface, graphNode: urn:state:nextcloud-move-copy-picker }
+  - { id: urn:files:observation:picker, type: ObservationBinding, observeSurface: urn:files:surface:picker, observationEvent: urn:files:event:presence, expectedMatchCount: 1, locators: [urn:files:locator:picker] }
+  - { id: urn:files:surface:move-or-copy, type: Surface, graphNode: urn:command:nextcloud-move-or-copy }
+  - { id: urn:files:observation:move-or-copy, type: ObservationBinding, observeSurface: urn:files:surface:move-or-copy, observationEvent: urn:files:event:activation, expectedMatchCount: 1, locators: [urn:files:locator:move-or-copy] }
+  - { id: urn:files:surface:close, type: Surface, graphNode: urn:command:nextcloud-close-picker }
+  - { id: urn:files:observation:close, type: ObservationBinding, observeSurface: urn:files:surface:close, observationEvent: urn:files:event:activation, expectedMatchCount: 1, locators: [urn:files:locator:close] }

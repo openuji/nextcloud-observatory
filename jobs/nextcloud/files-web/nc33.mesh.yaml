@@ -1,0 +1,100 @@
+# Authoring target: journey-mesh f984b060877f2f3ab5aca4204d184c8566ae84a7.
+# Close-path authoring draft, not a Finding A verdict.
+# Do not enable focus/restore until it can retain the actual Actions button
+# from the earlier activation in this invoking interaction.
+# Generate/review materialisations on this installation and browser.
+kind: suite
+label: Nextcloud 33.0.11 Files web — destination dialog
+outputDir: ./out/nc33/${BROWSER:-chromium}
+envFiles:
+  - ./deployment/.env
+services:
+  stack:
+    use: "@journey-mesh/vendor-nextcloud/stack/service"
+    options:
+      project: nextcloud-observatory-files-nc33-${BROWSER:-chromium}
+      composeFiles: [./deployment/compose.yaml]
+      directory: ./.runtime/nc33/${BROWSER:-chromium}
+      image: nextcloud:33.0.11-apache@sha256:c62ca81aa5ba8db04e137f296031312cbfeb166a34311a94a730cedd7ee48906
+      expectedVersion: "33.0.11"
+      environment:
+        NEXTCLOUD_PORT: "8033"
+        NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
+        FOCUS_USER_PASSWORD: ${FOCUS_USER_PASSWORD}
+      services:
+        nextcloud: &focus-service
+          baseURL: http://127.0.0.1:8033
+          username: focus
+          password: ${FOCUS_USER_PASSWORD}
+      enabledApps: [files]
+model:
+  use: "@journey-mesh/model-ujg/plugin"
+  extensions:
+    - id: focus
+      use: "@journey-mesh/focus/extension"
+tests:
+  move-copy-close-path:
+    services: [stack]
+    timeoutMs: 600000
+    materialisation: ./materialisations/nc33/${BROWSER:-chromium}/move-copy-close-path.ujg.yamlld
+    environment:
+      use: ./deployment/fixtures.mjs
+      options: *focus-service
+    journeys:
+      - id: setup
+        source: ./ujg/setup.ujg.yamlld
+        select: urn:scenario:focus-web-setup
+        executor: web
+      - id: files
+        source: ./ujg/files.ujg.yamlld
+        select: urn:journey:nextcloud-files-focus
+        resolver:
+          use: focus/invocations
+        executor: web
+    inputModes:
+      - id: keyboard-only
+        journeys:
+          setup: default
+          files: keyboard
+executors:
+  web:
+    use: "@journey-mesh/executor-playwright/plugin"
+    options:
+      browser: ${BROWSER:-chromium}
+      headless: true
+      actionTimeoutMs: 30000
+      navigationTimeoutMs: 30000
+      keyboard:
+        activation:
+          button: Enter
+          menuitem: Space
+          "*": Enter
+      contextOptions:
+        locale: en-US
+        viewport: { width: 1440, height: 1000 }
+    client:
+      use: "@journey-mesh/vendor-nextcloud/web/plugin"
+      options:
+        touchpoints:
+          urn:touchpoint:nextcloud-files:
+            baseURL: http://127.0.0.1:8033
+        users:
+          urn:user:focus:
+            username: focus
+            password: ${FOCUS_USER_PASSWORD}
+        entries:
+          nextcloud.login: /login
+          nextcloud.focus-fixtures: "/apps/files/files?dir=/Projects/focus-fixtures"
+        transitionValues:
+          urn:transition:focus-enters-username: { source: user.username }
+          urn:transition:focus-enters-password: { source: user.password }
+    observers:
+      - use: "@journey-mesh/observer-operability/plugin"
+        options: { id: input-steps }
+modalitySelectors:
+  default:
+    use: "@journey-mesh/modality-selectors/plugin"
+    options: { preset: default }
+  keyboard:
+    use: "@journey-mesh/modality-selectors/plugin"
+    options: { preset: keyboard-only }
