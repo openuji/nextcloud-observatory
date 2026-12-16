@@ -92,10 +92,6 @@ nodes:
     type: Touchpoint
     journeys:
       - urn:journey:focus-web-setup
-  - id: urn:touchpoint:nextcloud-b
-    type: Touchpoint
-    journeys:
-      - urn:journey:bob-web-setup
   - id: urn:user:focus
     type: Persona
     touchpoints:
