@@ -4,7 +4,8 @@ import { parseArgs } from "node:util";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 import { generate } from "./generate.js";
-import type { RawEvaluationData, ReportSelection } from "./types.js";
+import { createExperienceLookup, createSubjectRegistry } from "./helpers/subjects.js";
+import type { Experience, RawEvaluationData, ReportSelection } from "./types.js";
 
 const nonEmpty = z.string().min(1);
 const isoTime = z.iso.datetime({ offset: true });
@@ -125,7 +126,6 @@ const rawInputSchema = z.object({
   findingAliases: z
     .array(z.object({ findingSubjectKey: nonEmpty, slug: nonEmpty }))
     .optional(),
-  experiences: z.array(experienceSchema),
   issues: z.array(issueAssociationSchema).optional(),
   issueSnapshots: z.array(issueSnapshotSchema).optional(),
   evaluationRounds: z.array(
@@ -236,7 +236,7 @@ async function readStructuredFile(path: string): Promise<unknown> {
     : JSON.parse(content);
 }
 
-function extractExperiences(parsed: unknown): unknown {
+function extractAuthoredExperiences(parsed: unknown): unknown {
   if (Array.isArray(parsed)) return parsed;
   if (parsed && typeof parsed === "object" && "experiences" in parsed) {
     return (parsed as { experiences: unknown }).experiences;
@@ -275,21 +275,31 @@ async function main() {
 
   if (values.help) {
     console.log(
-      "stats --input evaluations.json --as-of ISO_TIMESTAMP [--experiences experiences.yaml] [--issues issues.yaml] [--snapshots issue-snapshots.json] [--evaluation-round ID] [--issue-as-of ISO_TIMESTAMP] [--product ID] [--population release|pr] [--platform desktop --touchpoint web --browser chromium --device desktop] [--out .data/views]",
+      "stats --input evaluations.json --experiences experiences.yaml --as-of ISO_TIMESTAMP [--issues issues.yaml] [--snapshots issue-snapshots.json] [--evaluation-round ID] [--issue-as-of ISO_TIMESTAMP] [--product ID] [--population release|pr] [--platform desktop --touchpoint web --browser chromium --device desktop] [--out .data/views]",
     );
     return;
   }
 
   if (!values.input) throw new Error("Missing --input; use --help");
+  if (!values.experiences) throw new Error("Missing --experiences; use --help");
   if (!values["as-of"]) throw new Error("Missing --as-of; use --help");
 
   const inputDoc = (await readStructuredFile(values.input)) as Record<
     string,
     unknown
   >;
-  const experiences = values.experiences
-    ? extractExperiences(await readStructuredFile(values.experiences))
-    : inputDoc.experiences;
+  if (Object.hasOwn(inputDoc, "experiences")) {
+    throw new Error(
+      "Evaluation input must not contain embedded experiences; pass authored definitions with --experiences",
+    );
+  }
+  const experiences: readonly Experience[] = experienceSchema
+    .array()
+    .parse(
+      extractAuthoredExperiences(
+        await readStructuredFile(values.experiences),
+      ),
+    );
   const issues = values.issues
     ? extractIssues(await readStructuredFile(values.issues))
     : inputDoc.issues;
@@ -299,10 +309,13 @@ async function main() {
 
   const raw: RawEvaluationData = rawInputSchema.parse({
     ...inputDoc,
-    experiences,
     ...(issues !== undefined ? { issues } : {}),
     ...(issueSnapshots !== undefined ? { issueSnapshots } : {}),
   });
+  createExperienceLookup(
+    experiences,
+    createSubjectRegistry(raw.subjects, raw.subjectAliases),
+  );
 
   const population = z.enum(["release", "pr"]).parse(values.population);
   const report: ReportSelection = {
@@ -319,7 +332,7 @@ async function main() {
     },
   };
 
-  const views = generate(raw, report);
+  const views = generate(raw, experiences, report);
   const outDir = values.out!;
   await mkdir(outDir, { recursive: true });
 

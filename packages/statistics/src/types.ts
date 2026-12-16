@@ -229,7 +229,6 @@ export interface RawEvaluationData {
   readonly subjects: readonly ModelSubject[];
   readonly subjectAliases?: readonly SubjectAlias[];
   readonly findingAliases?: readonly FindingAlias[];
-  readonly experiences: readonly Experience[];
   readonly issues?: readonly IssueAssociation[];
   readonly issueSnapshots?: readonly IssueSnapshot[];
 }

@@ -57,12 +57,13 @@ interface FindingResultGroup {
  */
 export function generateFindingDetails(
   raw: RawEvaluationData,
+  experiences: readonly Experience[],
   report: ReportSelection,
 ): FindingDetailsView {
   const { current, rounds, releaseIds, asOf, issueAsOf, productId } =
     selectEvaluationRounds(raw, report);
   const subjects = createSubjectRegistry(raw.subjects, raw.subjectAliases);
-  const experienceIdsFor = createExperienceLookup(raw.experiences, subjects);
+  const experienceIdsFor = createExperienceLookup(experiences, subjects);
   const aliasMap = createFindingAliasMap(raw.findingAliases);
 
   const checkResults = rounds.flatMap((round) =>
@@ -94,7 +95,7 @@ export function generateFindingDetails(
       {
         currentRoundId: current.id,
         releaseIds,
-        experiences: raw.experiences,
+        experiences,
         subjectById: subjects.subjectById,
         issues: selectIssues(slug, raw.issues, raw.issueSnapshots, issueAsOf),
       },

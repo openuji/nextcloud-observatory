@@ -3,6 +3,7 @@ import { generateFindingDetails } from "./views/finding.js";
 import { generateFindings } from "./views/findings.js";
 import type {
   ExperiencesView,
+  Experience,
   FindingDetailsView,
   FindingsView,
   RawEvaluationData,
@@ -11,6 +12,7 @@ import type {
 
 export function generate(
   raw: RawEvaluationData,
+  experiences: readonly Experience[],
   report: ReportSelection,
 ): {
   experiences: ExperiencesView;
@@ -18,8 +20,8 @@ export function generate(
   finding: FindingDetailsView;
 } {
   return {
-    experiences: generateExperiences(raw, report),
-    findings: generateFindings(raw, report),
-    finding: generateFindingDetails(raw, report),
+    experiences: generateExperiences(raw, experiences, report),
+    findings: generateFindings(raw, experiences, report),
+    finding: generateFindingDetails(raw, experiences, report),
   };
 }

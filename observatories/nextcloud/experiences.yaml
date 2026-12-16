@@ -14,6 +14,10 @@ experiences:
       - urn:nextcloud:mock:b8
       - urn:nextcloud:mock:b9
       - urn:nextcloud:mock:b10
+      - urn:nextcloud:mock:sort-menu-open
+      - urn:nextcloud:mock:sort-menu-close
+      - urn:nextcloud:mock:breadcrumb-menu-open
+      - urn:nextcloud:mock:breadcrumb-menu-close
   - id: actions
     label: Access file actions
     subjects:

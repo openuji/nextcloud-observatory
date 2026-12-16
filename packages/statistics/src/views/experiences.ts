@@ -54,6 +54,7 @@ interface PlannedCoverage {
  */
 export function generateExperiences(
   raw: RawEvaluationData,
+  experiences: readonly Experience[],
   report: ReportSelection,
 ): ExperiencesView {
   const { current, releaseIds, asOf, productId } = selectEvaluationRounds(
@@ -61,7 +62,7 @@ export function generateExperiences(
     report,
   );
   const subjects = createSubjectRegistry(raw.subjects, raw.subjectAliases);
-  const experienceIdsFor = createExperienceLookup(raw.experiences, subjects);
+  const experienceIdsFor = createExperienceLookup(experiences, subjects);
   const aliasMap = createFindingAliasMap(raw.findingAliases);
 
   const checkResults = collectRoundCheckResults(
@@ -71,7 +72,7 @@ export function generateExperiences(
     experienceIdsFor,
   );
   const tallies = tallyCurrentCells(
-    raw.experiences,
+    experiences,
     releaseIds,
     checkResults,
     productId,
@@ -85,7 +86,7 @@ export function generateExperiences(
 
   return {
     releases: [...releaseIds],
-    experiences: raw.experiences.map((experience) => ({
+    experiences: experiences.map((experience) => ({
       id: experience.id,
       label: experience.label,
       releases: buildReleaseCells(experience.id, releaseIds, tallies, coverage),
