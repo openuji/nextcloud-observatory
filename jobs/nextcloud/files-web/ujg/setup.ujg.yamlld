@@ -1,0 +1,237 @@
+# Login setup adapted from journey-mesh f984b060877f2f3ab5aca4204d184c8566ae84a7.
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/surface.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/l10n.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/observability.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/entry-binding.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld
+id: urn:ujg:document:nextcloud-web-setup
+type: UJGDocument
+nodes:
+  - id: urn:index:nextcloud-web-setup
+    type: JourneyEntryIndex
+    entries:
+      - urn:entry:focus-web-setup
+  - id: urn:composite:focus-web-setup
+    type: CompositeState
+    label: Focus web login setup
+    subjourneys:
+      - urn:journey:focus-web-setup
+  - id: urn:journey:focus-web-setup
+    type: Journey
+    defaultEntry: urn:entry:focus-web-setup
+    entries:
+      - urn:entry:focus-web-setup
+    states:
+      - urn:state:focus-login-ready
+      - urn:state:focus-username-entered
+      - urn:state:focus-password-entered
+      - urn:state:focus-authenticated
+    transitions:
+      - urn:transition:focus-enters-username
+      - urn:transition:focus-enters-password
+      - urn:transition:focus-submits-login
+  - id: urn:entry:focus-web-setup
+    type: JourneyEntry
+    state: urn:state:focus-login-ready
+  - id: urn:entry-binding:focus-web-setup
+    type: EntryBinding
+    entry: urn:entry:focus-web-setup
+    bindingValue: nextcloud.login
+  - id: urn:state:focus-login-ready
+    type: State
+    label: Focus login form is ready
+  - id: urn:surface:focus-login-ready
+    type: Surface
+    graphNode: urn:state:focus-login-ready
+  - id: urn:state:focus-username-entered
+    type: State
+    label: Focus username is entered
+  - id: urn:surface:focus-username-entered
+    type: Surface
+    graphNode: urn:state:focus-username-entered
+  - id: urn:state:focus-password-entered
+    type: State
+    label: Focus password is entered
+  - id: urn:surface:focus-password-entered
+    type: Surface
+    graphNode: urn:state:focus-password-entered
+  - id: urn:state:focus-authenticated
+    type: State
+    label: Focus is authenticated
+  - id: urn:surface:focus-authenticated
+    type: Surface
+    graphNode: urn:state:focus-authenticated
+  - id: urn:transition:focus-enters-username
+    type: Transition
+    from: urn:state:focus-login-ready
+    to: urn:state:focus-username-entered
+    command: urn:transition:focus-enters-username:command
+  - id: urn:surface:focus-enters-username
+    type: Surface
+    graphNode: urn:transition:focus-enters-username:command
+  - id: urn:transition:focus-enters-password
+    type: Transition
+    from: urn:state:focus-username-entered
+    to: urn:state:focus-password-entered
+    command: urn:transition:focus-enters-password:command
+  - id: urn:surface:focus-enters-password
+    type: Surface
+    graphNode: urn:transition:focus-enters-password:command
+  - id: urn:transition:focus-submits-login
+    type: Transition
+    from: urn:state:focus-password-entered
+    to: urn:state:focus-authenticated
+    command: urn:transition:focus-submits-login:command
+  - id: urn:surface:focus-submits-login
+    type: Surface
+    graphNode: urn:transition:focus-submits-login:command
+  - id: urn:touchpoint:nextcloud-files
+    type: Touchpoint
+    journeys:
+      - urn:journey:focus-web-setup
+  - id: urn:touchpoint:nextcloud-b
+    type: Touchpoint
+    journeys:
+      - urn:journey:bob-web-setup
+  - id: urn:user:focus
+    type: Persona
+    touchpoints:
+      - urn:touchpoint:nextcloud-files
+  - id: urn:locale:en
+    type: Locale
+    localeCode: en
+  - id: urn:message:login-account
+    type: MessageMeta
+    defaultLocale: urn:locale:en
+  - id: urn:message-value:login-account:en
+    type: Message
+    messageMeta: urn:message:login-account
+    locale: urn:locale:en
+    messageValue: Account name or email
+  - id: urn:message:login-password
+    type: MessageMeta
+    defaultLocale: urn:locale:en
+  - id: urn:message-value:login-password:en
+    type: Message
+    messageMeta: urn:message:login-password
+    locale: urn:locale:en
+    messageValue: Password
+  - id: urn:message:login-submit
+    type: MessageMeta
+    defaultLocale: urn:locale:en
+  - id: urn:message-value:login-submit:en
+    type: Message
+    messageMeta: urn:message:login-submit
+    locale: urn:locale:en
+    messageValue: Log in
+  - id: urn:locator:login-account
+    type: AccessibleLocator
+    role: textbox
+    accessibleName: urn:message:login-account
+  - id: urn:locator:login-password
+    type: AccessibleLocator
+    role: textbox
+    accessibleName: urn:message:login-password
+  - id: urn:feature:web-login-submit-exact-name
+    type: AccessibleFeature
+    accessibleFeatureName: accessible-name-exact
+    accessibleFeatureValue: "true"
+  - id: urn:locator:login-submit
+    type: AccessibleLocator
+    role: button
+    accessibleName: urn:message:login-submit
+    accessibleFeatures:
+      - urn:feature:web-login-submit-exact-name
+  - id: urn:locator:authenticated-main
+    type: AccessibleLocator
+    role: main
+  - id: urn:openuji:input-modality:keyboard-text-entry
+    type: InputModality
+  - id: urn:input-profile:text-entry
+    type: InputModalityProfile
+    inputModalities:
+      - urn:openuji:input-modality:keyboard-text-entry
+  - id: urn:input-profile:enter
+    type: InputModalityProfile
+    inputModalities:
+      - ujgobservability:keyboard
+  - id: urn:input-profile:pointer
+    type: InputModalityProfile
+    inputModalities:
+      - ujgobservability:pointer
+  - id: urn:observation-event:presence
+    type: ObservationEvent
+  - id: urn:observation-event:text-entry
+    type: ObservationEvent
+    requiredInputModalityProfiles:
+      - urn:input-profile:text-entry
+  - id: urn:observation-event:submit
+    type: ObservationEvent
+    requiredInputModalityProfiles:
+      - urn:input-profile:enter
+      - urn:input-profile:pointer
+  - id: urn:obs:focus-login-ready
+    type: ObservationBinding
+    observeSurface: urn:surface:focus-login-ready
+    observationEvent: urn:observation-event:presence
+    expectedMatchCount: 1
+    locators:
+      - urn:locator:login-account
+  - id: urn:obs:focus-username-entered
+    type: ObservationBinding
+    observeSurface: urn:surface:focus-username-entered
+    observationEvent: urn:observation-event:presence
+    expectedMatchCount: 1
+    locators:
+      - urn:locator:login-password
+  - id: urn:obs:focus-password-entered
+    type: ObservationBinding
+    observeSurface: urn:surface:focus-password-entered
+    observationEvent: urn:observation-event:presence
+    expectedMatchCount: 1
+    locators:
+      - urn:locator:login-submit
+  - id: urn:obs:focus-authenticated
+    type: ObservationBinding
+    observeSurface: urn:surface:focus-authenticated
+    observationEvent: urn:observation-event:presence
+    expectedMatchCount: 1
+    locators:
+      - urn:locator:authenticated-main
+  - id: urn:obs:focus-enters-username
+    type: ObservationBinding
+    observeSurface: urn:surface:focus-enters-username
+    observationEvent: urn:observation-event:text-entry
+    locators:
+      - urn:locator:login-account
+  - id: urn:obs:focus-enters-password
+    type: ObservationBinding
+    observeSurface: urn:surface:focus-enters-password
+    observationEvent: urn:observation-event:text-entry
+    locators:
+      - urn:locator:login-password
+  - id: urn:obs:focus-submits-login
+    type: ObservationBinding
+    observeSurface: urn:surface:focus-submits-login
+    observationEvent: urn:observation-event:submit
+    locators:
+      - urn:locator:login-submit
+  - id: urn:transition:focus-enters-username:command
+    type: Command
+    label: Invoke
+  - id: urn:transition:focus-enters-password:command
+    type: Command
+    label: Invoke
+  - id: urn:transition:focus-submits-login:command
+    type: Command
+    label: Invoke
+  - id: urn:scenario:focus-web-setup
+    type: Scenario
+    label: Focus signs in on the web
+  - id: urn:step:focus-web-setup
+    type: Step
+    scenario: urn:scenario:focus-web-setup
+    subject: urn:composite:focus-web-setup

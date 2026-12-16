@@ -1,0 +1,1 @@
+Focus fixture echo. Destructive cases (FM-06, FM-08) delete or move this file; the seed script resets it.
