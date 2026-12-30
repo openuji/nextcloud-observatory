@@ -1,0 +1,80 @@
+[
+  {
+    "slug": "f-cc559875d0fa",
+    "title": "Focus restoration: Open Move or copy",
+    "check": "focus-restore",
+    "experiences": [
+      {
+        "id": "access-file-actions",
+        "label": "Access file actions"
+      },
+      {
+        "id": "move-copy",
+        "label": "Move and copy files"
+      }
+    ],
+    "releases": [
+      {
+        "release": "34.0.6",
+        "state": "failing"
+      },
+      {
+        "release": "35.0.3",
+        "state": "failing"
+      }
+    ],
+    "firstSeen": "2026-12-01T04:00:00Z",
+    "lastSeen": "2026-12-08T04:00:00Z",
+    "issues": [
+      "https://example.invalid/issues/1"
+    ]
+  },
+  {
+    "slug": "f-04ab4d3f9cc6",
+    "title": "Focus restoration: Open the sharing sidebar",
+    "check": "focus-restore",
+    "experiences": [
+      {
+        "id": "share",
+        "label": "Share files"
+      }
+    ],
+    "releases": [
+      {
+        "release": "34.0.6",
+        "state": "not-re-evaluated",
+        "reasons": [
+          {
+            "case": "share",
+            "check": "close-sidebar",
+            "kind": "unverifiable",
+            "reason": "The control that opened the sidebar is no longer in the document"
+          }
+        ]
+      }
+    ],
+    "firstSeen": "2026-12-01T04:00:00Z",
+    "lastSeen": "2026-12-01T04:00:00Z",
+    "issues": []
+  },
+  {
+    "slug": "f-c9818e02aa1b",
+    "title": "Focus restoration: Open New folder in the picker",
+    "check": "focus-restore",
+    "experiences": [
+      {
+        "id": "move-copy",
+        "label": "Move and copy files"
+      }
+    ],
+    "releases": [
+      {
+        "release": "35.0.3",
+        "state": "resolved"
+      }
+    ],
+    "firstSeen": "2026-12-01T04:00:00Z",
+    "lastSeen": "2026-12-01T04:00:00Z",
+    "issues": []
+  }
+]

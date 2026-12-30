@@ -1,0 +1,184 @@
+{
+  "round": {
+    "id": "round-2",
+    "finishedAt": "2026-12-08T04:00:00Z"
+  },
+  "releases": [
+    "33.0.11",
+    "34.0.6",
+    "35.0.3"
+  ],
+  "experiences": [
+    {
+      "id": "access-file-actions",
+      "label": "Access file actions",
+      "cells": [
+        {
+          "release": "33.0.11",
+          "coverage": "not-evaluated",
+          "gaps": [
+            {
+              "case": "move-or-copy",
+              "check": "close-actions-menu",
+              "kind": "not-started",
+              "reason": "Nextcloud did not become ready within 120 seconds"
+            },
+            {
+              "case": "move-or-copy",
+              "check": "close-picker",
+              "kind": "not-started",
+              "reason": "Nextcloud did not become ready within 120 seconds"
+            }
+          ]
+        },
+        {
+          "release": "34.0.6",
+          "coverage": "evaluated",
+          "findings": [
+            "f-cc559875d0fa"
+          ]
+        },
+        {
+          "release": "35.0.3",
+          "coverage": "evaluated",
+          "findings": [
+            "f-cc559875d0fa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "move-copy",
+      "label": "Move and copy files",
+      "cells": [
+        {
+          "release": "33.0.11",
+          "coverage": "not-evaluated",
+          "gaps": [
+            {
+              "case": "move-or-copy",
+              "check": "close-actions-menu",
+              "kind": "not-started",
+              "reason": "Nextcloud did not become ready within 120 seconds"
+            },
+            {
+              "case": "move-or-copy",
+              "check": "close-picker",
+              "kind": "not-started",
+              "reason": "Nextcloud did not become ready within 120 seconds"
+            },
+            {
+              "case": "move-or-copy",
+              "check": "cancel-new-folder",
+              "kind": "not-started",
+              "reason": "Nextcloud did not become ready within 120 seconds"
+            }
+          ]
+        },
+        {
+          "release": "34.0.6",
+          "coverage": "partial",
+          "findings": [
+            "f-cc559875d0fa"
+          ],
+          "gaps": [
+            {
+              "case": "move-or-copy",
+              "check": "cancel-new-folder",
+              "kind": "not-reached",
+              "reason": "The button \"New\" did not appear in the picker within 5 seconds"
+            }
+          ]
+        },
+        {
+          "release": "35.0.3",
+          "coverage": "evaluated",
+          "findings": [
+            "f-cc559875d0fa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "label": "Share files",
+      "cells": [
+        {
+          "release": "33.0.11",
+          "coverage": "not-evaluated",
+          "gaps": [
+            {
+              "case": "share",
+              "check": "close-sidebar",
+              "kind": "not-started",
+              "reason": "Nextcloud did not become ready within 120 seconds"
+            }
+          ]
+        },
+        {
+          "release": "34.0.6",
+          "coverage": "not-evaluated",
+          "gaps": [
+            {
+              "case": "share",
+              "check": "close-sidebar",
+              "kind": "unverifiable",
+              "reason": "The control that opened the sidebar is no longer in the document"
+            }
+          ]
+        },
+        {
+          "release": "35.0.3",
+          "coverage": "evaluated",
+          "findings": []
+        }
+      ]
+    },
+    {
+      "id": "files-settings",
+      "label": "Change Files settings",
+      "cells": [
+        {
+          "release": "33.0.11",
+          "coverage": "not-evaluated",
+          "gaps": [
+            {
+              "case": "files-settings",
+              "check": "close-settings",
+              "kind": "not-started",
+              "reason": "Nextcloud did not become ready within 120 seconds"
+            }
+          ]
+        },
+        {
+          "release": "34.0.6",
+          "coverage": "evaluated",
+          "findings": []
+        },
+        {
+          "release": "35.0.3",
+          "coverage": "evaluated",
+          "findings": []
+        }
+      ]
+    },
+    {
+      "id": "upload",
+      "label": "Upload files",
+      "cells": [
+        {
+          "release": "33.0.11",
+          "coverage": "not-planned"
+        },
+        {
+          "release": "34.0.6",
+          "coverage": "not-planned"
+        },
+        {
+          "release": "35.0.3",
+          "coverage": "not-planned"
+        }
+      ]
+    }
+  ]
+}

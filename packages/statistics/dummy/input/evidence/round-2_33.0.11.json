@@ -1,0 +1,41 @@
+{
+  "round": { "id": "round-2", "finishedAt": "2026-12-08T04:00:00Z" },
+  "release": "33.0.11",
+  "transitions": {
+    "urn:nextcloud:dummy:open-actions": "Open the Actions menu",
+    "urn:nextcloud:dummy:close-actions": "Close the Actions menu",
+    "urn:nextcloud:dummy:open-move-copy": "Open Move or copy",
+    "urn:nextcloud:dummy:close-move-copy": "Close Move or copy",
+    "urn:nextcloud:dummy:open-new-folder": "Open New folder in the picker",
+    "urn:nextcloud:dummy:cancel-new-folder": "Cancel New folder in the picker",
+    "urn:nextcloud:dummy:open-sharing": "Open the sharing sidebar",
+    "urn:nextcloud:dummy:close-sharing": "Close the sharing sidebar",
+    "urn:nextcloud:dummy:open-settings": "Open Files settings",
+    "urn:nextcloud:dummy:close-settings": "Close Files settings"
+  },
+  "cases": [
+    {
+      "id": "move-or-copy",
+      "checks": [
+        { "id": "close-actions-menu", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-actions", "returningTransition": "urn:nextcloud:dummy:close-actions" },
+        { "id": "close-picker", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-move-copy", "returningTransition": "urn:nextcloud:dummy:close-move-copy" },
+        { "id": "cancel-new-folder", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-new-folder", "returningTransition": "urn:nextcloud:dummy:cancel-new-folder" }
+      ],
+      "execution": { "kind": "not-started", "reason": "Nextcloud did not become ready within 120 seconds" }
+    },
+    {
+      "id": "share",
+      "checks": [
+        { "id": "close-sidebar", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-sharing", "returningTransition": "urn:nextcloud:dummy:close-sharing" }
+      ],
+      "execution": { "kind": "not-started", "reason": "Nextcloud did not become ready within 120 seconds" }
+    },
+    {
+      "id": "files-settings",
+      "checks": [
+        { "id": "close-settings", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-settings", "returningTransition": "urn:nextcloud:dummy:close-settings" }
+      ],
+      "execution": { "kind": "not-started", "reason": "Nextcloud did not become ready within 120 seconds" }
+    }
+  ]
+}

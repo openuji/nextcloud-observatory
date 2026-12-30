@@ -1,0 +1,80 @@
+{
+  "round": { "id": "round-1", "finishedAt": "2026-12-01T04:00:00Z" },
+  "release": "34.0.6",
+  "transitions": {
+    "urn:nextcloud:dummy:open-actions": "Open the Actions menu",
+    "urn:nextcloud:dummy:close-actions": "Close the Actions menu",
+    "urn:nextcloud:dummy:open-move-copy": "Open Move or copy",
+    "urn:nextcloud:dummy:close-move-copy": "Close Move or copy",
+    "urn:nextcloud:dummy:open-new-folder": "Open New folder in the picker",
+    "urn:nextcloud:dummy:cancel-new-folder": "Cancel New folder in the picker",
+    "urn:nextcloud:dummy:open-sharing": "Open the sharing sidebar",
+    "urn:nextcloud:dummy:close-sharing": "Close the sharing sidebar",
+    "urn:nextcloud:dummy:open-settings": "Open Files settings",
+    "urn:nextcloud:dummy:close-settings": "Close Files settings"
+  },
+  "cases": [
+    {
+      "id": "move-or-copy",
+      "checks": [
+        { "id": "close-actions-menu", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-actions", "returningTransition": "urn:nextcloud:dummy:close-actions" },
+        { "id": "close-picker", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-move-copy", "returningTransition": "urn:nextcloud:dummy:close-move-copy" },
+        { "id": "cancel-new-folder", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-new-folder", "returningTransition": "urn:nextcloud:dummy:cancel-new-folder" }
+      ],
+      "execution": {
+        "kind": "completed",
+        "steps": [
+          { "id": "s1", "transition": "urn:nextcloud:dummy:open-actions", "input": "keyboard", "actions": [{ "press": "Enter", "role": "button", "name": "Actions" }] },
+          { "id": "s2", "transition": "urn:nextcloud:dummy:close-actions", "input": "keyboard", "actions": [{ "press": "Escape", "role": "menu", "name": "Actions" }] },
+          { "id": "s3", "transition": "urn:nextcloud:dummy:open-actions", "input": "keyboard", "actions": [{ "press": "Enter", "role": "button", "name": "Actions" }] },
+          { "id": "s4", "transition": "urn:nextcloud:dummy:open-move-copy", "input": "keyboard", "actions": [{ "press": "Enter", "role": "menuitem", "name": "Move or copy" }] },
+          { "id": "s5", "transition": "urn:nextcloud:dummy:close-move-copy", "input": "keyboard", "actions": [{ "press": "Enter", "role": "button", "name": "Close" }] },
+          { "id": "s6", "transition": "urn:nextcloud:dummy:open-actions", "input": "keyboard", "actions": [{ "press": "Enter", "role": "button", "name": "Actions" }] },
+          { "id": "s7", "transition": "urn:nextcloud:dummy:open-move-copy", "input": "keyboard", "actions": [{ "press": "Enter", "role": "menuitem", "name": "Move or copy" }] },
+          { "id": "s8", "transition": "urn:nextcloud:dummy:open-new-folder", "input": "keyboard", "actions": [{ "press": "Enter", "role": "button", "name": "New" }] },
+          { "id": "s9", "transition": "urn:nextcloud:dummy:cancel-new-folder", "input": "keyboard", "actions": [{ "press": "Escape", "role": "textbox", "name": "New folder name" }] }
+        ],
+        "observations": [
+          { "check": "close-actions-menu", "invokingStep": "s1", "returningStep": "s2", "outcome": { "kind": "passed" } },
+          { "check": "close-picker", "invokingStep": "s4", "returningStep": "s5", "outcome": { "kind": "failed", "observed": "Focus is on the page body" } },
+          { "check": "cancel-new-folder", "invokingStep": "s8", "returningStep": "s9", "outcome": { "kind": "passed" } }
+        ],
+        "trace": { "kind": "available", "url": "https://example.invalid/traces/round-1/34.0.6/move-or-copy.zip" }
+      }
+    },
+    {
+      "id": "share",
+      "checks": [
+        { "id": "close-sidebar", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-sharing", "returningTransition": "urn:nextcloud:dummy:close-sharing" }
+      ],
+      "execution": {
+        "kind": "completed",
+        "steps": [
+          { "id": "s1", "transition": "urn:nextcloud:dummy:open-sharing", "input": "keyboard", "actions": [{ "press": "Enter", "role": "button", "name": "Show sharing options" }] },
+          { "id": "s2", "transition": "urn:nextcloud:dummy:close-sharing", "input": "keyboard", "actions": [{ "press": "Enter", "role": "button", "name": "Close sidebar" }] }
+        ],
+        "observations": [
+          { "check": "close-sidebar", "invokingStep": "s1", "returningStep": "s2", "outcome": { "kind": "failed", "observed": "Focus is on the link \"All files\"" } }
+        ],
+        "trace": { "kind": "available", "url": "https://example.invalid/traces/round-1/34.0.6/share.zip" }
+      }
+    },
+    {
+      "id": "files-settings",
+      "checks": [
+        { "id": "close-settings", "kind": "focus-restore", "invokingTransition": "urn:nextcloud:dummy:open-settings", "returningTransition": "urn:nextcloud:dummy:close-settings" }
+      ],
+      "execution": {
+        "kind": "completed",
+        "steps": [
+          { "id": "s1", "transition": "urn:nextcloud:dummy:open-settings", "input": "keyboard", "actions": [{ "press": "Enter", "role": "link", "name": "Files settings" }] },
+          { "id": "s2", "transition": "urn:nextcloud:dummy:close-settings", "input": "keyboard", "actions": [{ "press": "Enter", "role": "button", "name": "Close" }] }
+        ],
+        "observations": [
+          { "check": "close-settings", "invokingStep": "s1", "returningStep": "s2", "outcome": { "kind": "passed" } }
+        ],
+        "trace": { "kind": "available", "url": "https://example.invalid/traces/round-1/34.0.6/files-settings.zip" }
+      }
+    }
+  ]
+}

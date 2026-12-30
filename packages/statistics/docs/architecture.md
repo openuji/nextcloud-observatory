@@ -1,23 +1,30 @@
-# Statistics Architecture
+# Statistics architecture
 
-`@nextcloud-observatory/statistics` is a view-first data generator producing three JSON documents (`experiences.json`, `findings.json`, and `finding.json`) from externally supplied raw evaluation data, authored experiences, and report selection.
+The package derives three views from evidence and authored definitions: which
+experiences were evaluated, which problems were found, and what is known about
+each problem.
 
-## Layers and roles
+## Layers
 
-- **`src/views/`** (`experiences.ts`, `findings.ts`, `finding.ts`): Three independent pure view generators, each starting directly from `(raw, experiences, report)`.
-- **`src/helpers/`** (`rounds.ts`, `subjects.ts`, `finding-identity.ts`, `check-results.ts`, `issues.ts`): Narrow, stateless pure domain rules reused across views.
-- **`src/generate.ts`**: Orchestration entry point invoking the three view generators independently.
-- **`src/types.ts`**: Shared raw input, authored experience, report selection, and view output types.
-- **`src/cli.ts`**: Imperative I/O shell reading supplied files, validating input shape at the boundary, and writing the three JSON files.
-- **`src/index.ts`**: Public package exports.
+- **Inputs** (`src/evidence.ts`, `src/authored.ts`): the domain values the
+  views start from, and their validation.
+- **Rules** (`src/helpers/`): narrow pure domain rules shared by views.
+- **Views** (`src/views/`): three pure projections, each owning its output type.
+- **Shell** (`src/cli.ts`): reads the inputs and writes the views.
+
+`dummy/` holds synthetic input and the views generated from it.
 
 ## Invariants
 
-1. `src/views/` contains exactly the three view entry files (`experiences.ts`, `findings.ts`, `finding.ts`).
-2. View generators never import or call one another, `generate.ts`, `cli.ts`, or filesystem modules.
-3. Helpers under `src/helpers/` remain stateless pure functions and never import from `src/views/`, `generate.ts`, `cli.ts`, or filesystem modules.
-4. `src/generate.ts` only invokes the three independent view generators with the original raw input, authored experiences, and report selection, without shared precomputed reporting state.
-5. View generators and helpers never read the system clock (`Date.now()` or zero-argument `new Date()`).
-6. All functions under `src/` stay within the cyclomatic complexity limit enforced by `scripts/complexity.mjs`.
-7. Check results enter through a single check-level abstraction with no observer-specific reporting pipeline (such as an axe scan/rule/node domain), manifest, or publication engine.
-8. Experience definitions and their model-subject membership are owned by the Observatory and supplied independently of evaluation data; evaluation sources provide evidence, and statistics derives experience attribution from the authored definitions.
+1. There are exactly three views, and none depends on another.
+2. Every view starts from the evidence itself, never from reporting state prepared for several views.
+3. Only the shell performs input and output, and nothing reads the system clock.
+4. Evidence describes what was declared, performed and observed, and never mentions experiences, findings or views.
+5. The Observatory authors experiences and issue links independently of evidence.
+6. How far an execution got and what it observed are independent facts.
+7. A check occurrence is identified by its round, release, case and declaration.
+8. Coverage is derived from declared checks and their results, never stated.
+9. Missing evidence is never presented as the absence of findings.
+10. Finding identity depends on what was checked and the interaction that was performed, not on labels, releases or requested settings.
+11. A finding is resolved in a release only when every occurrence that failed was performed again in the same way and passed.
+12. Functions stay within the enforced complexity limit.

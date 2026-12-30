@@ -1,0 +1,6 @@
+# Dummy data. Links a finding, by its slug, to an issue.
+revision: dummy-issues-1
+associations:
+  # Focus restoration: Open Move or copy
+  - findingSlug: f-cc559875d0fa
+    url: https://example.invalid/issues/1

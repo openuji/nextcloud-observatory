@@ -8,7 +8,7 @@
     "pnpm": "11.25.0"
   },
   "scripts": {
-    "stats": "pnpm --filter @nextcloud-observatory/statistics build && node packages/statistics/dist/cli.js",
+    "stats": "pnpm --filter @nextcloud-observatory/statistics build && node packages/statistics/dist/cli.js packages/statistics/dummy/input packages/statistics/dummy/views",
     "test": "pnpm -r test",
     "check:stats": "pnpm --filter @nextcloud-observatory/statistics check"
   }

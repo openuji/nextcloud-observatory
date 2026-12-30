@@ -1,0 +1,587 @@
+{
+  "f-cc559875d0fa": {
+    "slug": "f-cc559875d0fa",
+    "title": "Focus restoration: Open Move or copy",
+    "check": "focus-restore",
+    "expected": "When the opened surface closes, focus returns to the control that opened it.",
+    "invoking": {
+      "transition": "urn:nextcloud:dummy:open-move-copy",
+      "label": "Open Move or copy",
+      "input": "keyboard"
+    },
+    "returning": {
+      "transition": "urn:nextcloud:dummy:close-move-copy",
+      "label": "Close Move or copy",
+      "input": "keyboard"
+    },
+    "experiences": [
+      {
+        "id": "access-file-actions",
+        "label": "Access file actions"
+      },
+      {
+        "id": "move-copy",
+        "label": "Move and copy files"
+      }
+    ],
+    "releases": [
+      {
+        "release": "34.0.6",
+        "state": "failing"
+      },
+      {
+        "release": "35.0.3",
+        "state": "failing"
+      }
+    ],
+    "firstSeen": "2026-12-01T04:00:00Z",
+    "lastSeen": "2026-12-08T04:00:00Z",
+    "issues": [
+      "https://example.invalid/issues/1"
+    ],
+    "observations": [
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "33.0.11",
+        "case": "move-or-copy",
+        "check": "close-picker",
+        "outcome": {
+          "kind": "passed"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/33.0.11/move-or-copy.zip"
+        }
+      },
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "34.0.6",
+        "case": "move-or-copy",
+        "check": "close-picker",
+        "outcome": {
+          "kind": "failed",
+          "observed": "Focus is on the page body"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/34.0.6/move-or-copy.zip"
+        }
+      },
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "35.0.3",
+        "case": "move-or-copy",
+        "check": "close-picker",
+        "outcome": {
+          "kind": "failed",
+          "observed": "Focus is on the page body"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/35.0.3/move-or-copy.zip"
+        }
+      },
+      {
+        "round": "round-2",
+        "finishedAt": "2026-12-08T04:00:00Z",
+        "release": "34.0.6",
+        "case": "move-or-copy",
+        "check": "close-picker",
+        "outcome": {
+          "kind": "failed",
+          "observed": "Focus is on the page body"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-2/34.0.6/move-or-copy.zip"
+        }
+      },
+      {
+        "round": "round-2",
+        "finishedAt": "2026-12-08T04:00:00Z",
+        "release": "35.0.3",
+        "case": "move-or-copy",
+        "check": "close-picker",
+        "outcome": {
+          "kind": "failed",
+          "observed": "Focus is on the page body"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-2/35.0.3/move-or-copy.zip"
+        }
+      }
+    ],
+    "reproductions": [
+      {
+        "release": "34.0.6",
+        "round": "round-2",
+        "observed": "Focus is on the page body",
+        "steps": [
+          {
+            "label": "Open the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Close the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Escape",
+                "role": "menu",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Open the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Open Move or copy",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "menuitem",
+                "name": "Move or copy"
+              }
+            ]
+          },
+          {
+            "label": "Close Move or copy",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Close"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "release": "35.0.3",
+        "round": "round-2",
+        "observed": "Focus is on the page body",
+        "steps": [
+          {
+            "label": "Open the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Close the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Escape",
+                "role": "menu",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Open the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Open Move or copy",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "menuitem",
+                "name": "Move or copy"
+              }
+            ]
+          },
+          {
+            "label": "Close Move or copy",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Close"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "f-04ab4d3f9cc6": {
+    "slug": "f-04ab4d3f9cc6",
+    "title": "Focus restoration: Open the sharing sidebar",
+    "check": "focus-restore",
+    "expected": "When the opened surface closes, focus returns to the control that opened it.",
+    "invoking": {
+      "transition": "urn:nextcloud:dummy:open-sharing",
+      "label": "Open the sharing sidebar",
+      "input": "keyboard"
+    },
+    "returning": {
+      "transition": "urn:nextcloud:dummy:close-sharing",
+      "label": "Close the sharing sidebar",
+      "input": "keyboard"
+    },
+    "experiences": [
+      {
+        "id": "share",
+        "label": "Share files"
+      }
+    ],
+    "releases": [
+      {
+        "release": "34.0.6",
+        "state": "not-re-evaluated",
+        "reasons": [
+          {
+            "case": "share",
+            "check": "close-sidebar",
+            "kind": "unverifiable",
+            "reason": "The control that opened the sidebar is no longer in the document"
+          }
+        ]
+      }
+    ],
+    "firstSeen": "2026-12-01T04:00:00Z",
+    "lastSeen": "2026-12-01T04:00:00Z",
+    "issues": [],
+    "observations": [
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "33.0.11",
+        "case": "share",
+        "check": "close-sidebar",
+        "outcome": {
+          "kind": "passed"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/33.0.11/share.zip"
+        }
+      },
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "34.0.6",
+        "case": "share",
+        "check": "close-sidebar",
+        "outcome": {
+          "kind": "failed",
+          "observed": "Focus is on the link \"All files\""
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/34.0.6/share.zip"
+        }
+      },
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "35.0.3",
+        "case": "share",
+        "check": "close-sidebar",
+        "outcome": {
+          "kind": "passed"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/35.0.3/share.zip"
+        }
+      },
+      {
+        "round": "round-2",
+        "finishedAt": "2026-12-08T04:00:00Z",
+        "release": "34.0.6",
+        "case": "share",
+        "check": "close-sidebar",
+        "outcome": {
+          "kind": "unverifiable",
+          "reason": "The control that opened the sidebar is no longer in the document"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-2/34.0.6/share.zip"
+        }
+      },
+      {
+        "round": "round-2",
+        "finishedAt": "2026-12-08T04:00:00Z",
+        "release": "35.0.3",
+        "case": "share",
+        "check": "close-sidebar",
+        "outcome": {
+          "kind": "passed"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-2/35.0.3/share.zip"
+        }
+      }
+    ],
+    "reproductions": [
+      {
+        "release": "34.0.6",
+        "round": "round-1",
+        "observed": "Focus is on the link \"All files\"",
+        "steps": [
+          {
+            "label": "Open the sharing sidebar",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Show sharing options"
+              }
+            ]
+          },
+          {
+            "label": "Close the sharing sidebar",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Close sidebar"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "f-c9818e02aa1b": {
+    "slug": "f-c9818e02aa1b",
+    "title": "Focus restoration: Open New folder in the picker",
+    "check": "focus-restore",
+    "expected": "When the opened surface closes, focus returns to the control that opened it.",
+    "invoking": {
+      "transition": "urn:nextcloud:dummy:open-new-folder",
+      "label": "Open New folder in the picker",
+      "input": "keyboard"
+    },
+    "returning": {
+      "transition": "urn:nextcloud:dummy:cancel-new-folder",
+      "label": "Cancel New folder in the picker",
+      "input": "keyboard"
+    },
+    "experiences": [
+      {
+        "id": "move-copy",
+        "label": "Move and copy files"
+      }
+    ],
+    "releases": [
+      {
+        "release": "35.0.3",
+        "state": "resolved"
+      }
+    ],
+    "firstSeen": "2026-12-01T04:00:00Z",
+    "lastSeen": "2026-12-01T04:00:00Z",
+    "issues": [],
+    "observations": [
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "33.0.11",
+        "case": "move-or-copy",
+        "check": "cancel-new-folder",
+        "outcome": {
+          "kind": "passed"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/33.0.11/move-or-copy.zip"
+        }
+      },
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "34.0.6",
+        "case": "move-or-copy",
+        "check": "cancel-new-folder",
+        "outcome": {
+          "kind": "passed"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/34.0.6/move-or-copy.zip"
+        }
+      },
+      {
+        "round": "round-1",
+        "finishedAt": "2026-12-01T04:00:00Z",
+        "release": "35.0.3",
+        "case": "move-or-copy",
+        "check": "cancel-new-folder",
+        "outcome": {
+          "kind": "failed",
+          "observed": "Focus is on the page body"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-1/35.0.3/move-or-copy.zip"
+        }
+      },
+      {
+        "round": "round-2",
+        "finishedAt": "2026-12-08T04:00:00Z",
+        "release": "35.0.3",
+        "case": "move-or-copy",
+        "check": "cancel-new-folder",
+        "outcome": {
+          "kind": "passed"
+        },
+        "trace": {
+          "kind": "available",
+          "url": "https://example.invalid/traces/round-2/35.0.3/move-or-copy.zip"
+        }
+      }
+    ],
+    "reproductions": [
+      {
+        "release": "35.0.3",
+        "round": "round-1",
+        "observed": "Focus is on the page body",
+        "steps": [
+          {
+            "label": "Open the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Close the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Escape",
+                "role": "menu",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Open the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Open Move or copy",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "menuitem",
+                "name": "Move or copy"
+              }
+            ]
+          },
+          {
+            "label": "Close Move or copy",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Close"
+              }
+            ]
+          },
+          {
+            "label": "Open the Actions menu",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "Actions"
+              }
+            ]
+          },
+          {
+            "label": "Open Move or copy",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "menuitem",
+                "name": "Move or copy"
+              }
+            ]
+          },
+          {
+            "label": "Open New folder in the picker",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Enter",
+                "role": "button",
+                "name": "New"
+              }
+            ]
+          },
+          {
+            "label": "Cancel New folder in the picker",
+            "input": "keyboard",
+            "actions": [
+              {
+                "press": "Escape",
+                "role": "textbox",
+                "name": "New folder name"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

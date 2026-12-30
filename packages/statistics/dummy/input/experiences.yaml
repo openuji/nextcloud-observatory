@@ -1,0 +1,33 @@
+# Dummy data. A transition may belong to several experiences.
+revision: dummy-experiences-1
+experiences:
+  - id: access-file-actions
+    label: Access file actions
+    subjects:
+      - urn:nextcloud:dummy:open-actions
+      - urn:nextcloud:dummy:close-actions
+      - urn:nextcloud:dummy:open-move-copy
+  - id: move-copy
+    label: Move and copy files
+    subjects:
+      - urn:nextcloud:dummy:open-actions
+      - urn:nextcloud:dummy:open-move-copy
+      - urn:nextcloud:dummy:close-move-copy
+      - urn:nextcloud:dummy:open-new-folder
+      - urn:nextcloud:dummy:cancel-new-folder
+  - id: share
+    label: Share files
+    subjects:
+      - urn:nextcloud:dummy:open-sharing
+      - urn:nextcloud:dummy:close-sharing
+  - id: files-settings
+    label: Change Files settings
+    subjects:
+      - urn:nextcloud:dummy:open-settings
+      - urn:nextcloud:dummy:close-settings
+  # No evidence mentions these transitions, so this experience is not planned.
+  - id: upload
+    label: Upload files
+    subjects:
+      - urn:nextcloud:dummy:open-upload
+      - urn:nextcloud:dummy:close-upload
